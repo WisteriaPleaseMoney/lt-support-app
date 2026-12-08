@@ -18,26 +18,35 @@
   管理者にお問い合わせください。
 </div>
 
+<nav class="tabs">
+  <button data-vtab="events" class="tab active"><span class="material-symbols-rounded">event</span>開催回と発表</button>
+  <button data-vtab="ranking" class="tab"><span class="material-symbols-rounded">leaderboard</span>ランキング</button>
+</nav>
+
 <main>
-  <div class="card">
-    <h2><span class="material-symbols-rounded">search</span> 過去の発表を検索</h2>
-    <input type="search" id="view-search" placeholder="テーマ・発表者名で検索">
-  </div>
+  <!-- 開催回と発表 -->
+  <section id="vtab-events" class="tab-panel">
+    <div class="card">
+      <h2><span class="material-symbols-rounded">search</span> 過去の発表を検索</h2>
+      <input type="search" id="view-search" placeholder="テーマ・発表者名で検索">
+    </div>
+    <div class="card">
+      <div id="view-events"></div>
+    </div>
+  </section>
 
-  <div class="card">
-    <h2><span class="material-symbols-rounded">event</span> 開催回と発表</h2>
-    <div id="view-events"></div>
-  </div>
-
-  <div class="card">
-    <h2><span class="material-symbols-rounded">leaderboard</span> メンバー一覧・ランキング</h2>
-    <table id="view-member-table">
-      <thead>
-        <tr><th>名前</th><th>参加回数</th><th>発表回数</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
+  <!-- ランキング -->
+  <section id="vtab-ranking" class="tab-panel hidden">
+    <div class="card">
+      <h2><span class="material-symbols-rounded">leaderboard</span> メンバー一覧・ランキング</h2>
+      <table id="view-member-table">
+        <thead>
+          <tr><th>名前</th><th>参加回数</th><th>発表回数</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <footer>
