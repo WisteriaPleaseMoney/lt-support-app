@@ -15,6 +15,7 @@
   <p class="subtitle">ライトニングトーク会の運営補助アプリ（管理者用）</p>
   <div id="auth-bar" class="auth-bar hidden">
     <span id="user-email" class="muted"></span>
+    <button id="passkey-register-btn" class="link-btn"><span class="material-symbols-rounded">passkey</span>パスキーを登録</button>
     <button id="logout-btn" class="link-btn"><span class="material-symbols-rounded">logout</span>ログアウト</button>
   </div>
 </header>
@@ -30,6 +31,9 @@
       <p id="login-error" class="login-error"></p>
       <p id="login-sent" class="muted hidden">ログインリンクをメールで送信しました。メール内のリンクを開くと、このページにログインした状態で戻ってきます。</p>
     </form>
+    <div class="login-divider"><span>または</span></div>
+    <button type="button" id="passkey-login-btn"><span class="material-symbols-rounded">passkey</span>パスキーでログイン</button>
+    <p class="muted">パスキーを登録済みの管理者は、生体認証などでログインできます。</p>
   </div>
 </section>
 
