@@ -18,6 +18,7 @@ if (isConfigured) {
 
 const STORAGE_BUCKET = "slides";
 let currentEventId = null;
+let currentEvent = null;
 
 // ---------- ユーティリティ ----------
 function esc(s) {
@@ -106,9 +107,13 @@ document.getElementById("event-form").addEventListener("submit", async (e) => {
 // ---------- 開催回詳細 ----------
 async function openEvent(ev) {
   currentEventId = ev.id;
+  currentEvent = ev;
   document.getElementById("detail-title").textContent = ev.title;
   document.getElementById("detail-meta").textContent =
     ev.event_date + (ev.memo ? " ／ " + ev.memo : "");
+  document.getElementById("edit-date").value = ev.event_date;
+  document.getElementById("edit-title").value = ev.title;
+  document.getElementById("edit-memo").value = ev.memo || "";
   showTab("event-detail");
   await loadAttendance(ev.id);
   await loadTalkFormMembers();
@@ -116,6 +121,42 @@ async function openEvent(ev) {
 }
 
 document.getElementById("back-to-events").addEventListener("click", () => showTab("events"));
+
+// ---------- 開催回の編集・削除 ----------
+document.getElementById("event-edit-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db || !currentEventId) return;
+  const updated = {
+    event_date: document.getElementById("edit-date").value,
+    title: document.getElementById("edit-title").value.trim(),
+    memo: document.getElementById("edit-memo").value.trim() || null
+  };
+  const { error } = await db.from("events").update(updated).eq("id", currentEventId);
+  if (error) return alert("保存に失敗しました: " + error.message);
+  currentEvent = { ...currentEvent, ...updated };
+  document.getElementById("detail-title").textContent = updated.title;
+  document.getElementById("detail-meta").textContent =
+    updated.event_date + (updated.memo ? " ／ " + updated.memo : "");
+  alert("開催回を更新しました");
+});
+
+document.getElementById("delete-event").addEventListener("click", async () => {
+  if (!db || !currentEventId) return;
+  if (!confirm("この開催回を削除しますか？\n参加記録・発表・スライドファイルもすべて削除されます。")) return;
+  // 先にスライドファイルを Storage から削除する（DB側は外部キー cascade で消える）
+  const { data: talks } = await db
+    .from("talks").select("file_path").eq("event_id", currentEventId);
+  const paths = (talks || []).map((t) => t.file_path).filter(Boolean);
+  if (paths.length > 0) {
+    const { error: rmErr } = await db.storage.from(STORAGE_BUCKET).remove(paths);
+    if (rmErr) return alert("ファイルの削除に失敗しました: " + rmErr.message);
+  }
+  const { error } = await db.from("events").delete().eq("id", currentEventId);
+  if (error) return alert("削除に失敗しました: " + error.message);
+  currentEventId = null;
+  currentEvent = null;
+  showTab("events");
+});
 
 async function loadAttendance(eventId) {
   const box = document.getElementById("attendance-list");
@@ -215,7 +256,7 @@ async function loadDetailTalks(eventId) {
     let fileHtml = "";
     if (t.file_path) {
       const url = fileUrl(t.file_path);
-      fileHtml = ` <a class="file-link" href="${url}" target="_blank" rel="noopener">📎 ${esc(t.file_name || "ファイル")}</a>`;
+      fileHtml = ` <a class="file-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML = `<span><strong>${esc(t.members?.name || "?")}</strong>：${esc(t.theme)}${fileHtml}</span>`;
     const del = document.createElement("button");
@@ -313,7 +354,7 @@ async function loadHistory() {
     let fileHtml = "";
     if (t.file_path) {
       const url = fileUrl(t.file_path);
-      fileHtml = ` <a class="file-link" href="${url}" target="_blank" rel="noopener">📎 ${esc(t.file_name || "ファイル")}</a>`;
+      fileHtml = ` <a class="file-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML =
       `<span><strong>${esc(t.theme)}</strong><br>` +
@@ -323,5 +364,48 @@ async function loadHistory() {
   }
 }
 
+// ---------- 認証（Supabase Auth） ----------
+// 管理画面はログイン必須。未ログインではアプリ本体を表示しない。
+// 書き込み権限は RLS 側でも authenticated ロールのみに制限されている。
+function setAuthUI(session) {
+  const loggedIn = !!session;
+  document.getElementById("login-view").classList.toggle("hidden", loggedIn);
+  document.getElementById("auth-bar").classList.toggle("hidden", !loggedIn);
+  document.querySelectorAll(".requires-auth").forEach((el) =>
+    el.classList.toggle("hidden", !loggedIn));
+  if (loggedIn) {
+    document.getElementById("user-email").textContent = session.user.email;
+  }
+}
+
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db) return;
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value;
+  const errBox = document.getElementById("login-error");
+  errBox.textContent = "";
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
+    errBox.textContent = "ログインに失敗しました。メールアドレスとパスワードを確認してください。";
+  }
+  // 成功時は onAuthStateChange 側で画面が切り替わる
+});
+
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  if (!db) return;
+  await db.auth.signOut();
+});
+
 // ---------- 初期表示 ----------
-if (db) loadEvents();
+if (db) {
+  db.auth.getSession().then(({ data }) => {
+    setAuthUI(data.session);
+    if (data.session) loadEvents();
+  });
+  db.auth.onAuthStateChange((_event, session) => {
+    const wasHidden = document.getElementById("login-view").classList.contains("hidden") === false;
+    setAuthUI(session);
+    if (session && wasHidden) loadEvents();
+  });
+}
