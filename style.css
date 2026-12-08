@@ -90,6 +90,28 @@
 
 * { box-sizing: border-box; }
 
+/* ---------- アイコン（Material Symbols） ---------- */
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  vertical-align: -4px;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  user-select: none;
+}
+button .material-symbols-rounded { vertical-align: middle; }
+h1 .material-symbols-rounded { color: var(--md-sys-color-primary); font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.tab .material-symbols-rounded { margin-right: 6px; }
+
 body {
   margin: 0;
   font-family: Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
@@ -199,7 +221,7 @@ form label {
   font-weight: 500;
   color: var(--md-sys-color-on-surface-variant);
 }
-input[type="text"], input[type="date"], input[type="search"], select {
+input[type="text"], input[type="date"], input[type="search"], input[type="email"], input[type="password"], select {
   width: 100%;
   padding: 12px 16px;
   margin-top: 6px;
@@ -211,10 +233,10 @@ input[type="text"], input[type="date"], input[type="search"], select {
   font-family: inherit;
   transition: border-color 150ms var(--md-motion-standard), box-shadow 150ms var(--md-motion-standard);
 }
-input[type="text"]:hover, input[type="date"]:hover, input[type="search"]:hover, select:hover {
+input[type="text"]:hover, input[type="date"]:hover, input[type="search"]:hover, input[type="email"]:hover, input[type="password"]:hover, select:hover {
   border-color: var(--md-sys-color-on-surface);
 }
-input[type="text"]:focus, input[type="date"]:focus, input[type="search"]:focus, select:focus {
+input[type="text"]:focus, input[type="date"]:focus, input[type="search"]:focus, input[type="email"]:focus, input[type="password"]:focus, select:focus {
   outline: none;
   border-color: var(--md-sys-color-primary);
   box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
@@ -226,6 +248,10 @@ button {
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 40px;
   padding: 0 24px;
   border-radius: var(--md-sys-shape-corner-full);
@@ -312,6 +338,16 @@ td { font-size: 0.875rem; }
 a.file-link { color: var(--md-sys-color-primary); }
 
 #detail-title { font-size: 1.5rem; font-weight: 500; margin: 16px 0 4px; }
+
+/* ---------- 認証 ---------- */
+.auth-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px;
+}
+#login-view { max-width: 880px; margin: 24px auto 0; padding: 0 24px; }
+.login-card { max-width: 480px; margin: 0 auto; }
+.login-error { color: var(--md-sys-color-error); font-size: 0.875rem; min-height: 1.2em; }
+#delete-event { margin-left: 8px; }
 
 /* ---------- Responsive / Motion 配慮 ---------- */
 @media (max-width: 600px) {
