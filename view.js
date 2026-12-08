@@ -102,4 +102,15 @@ function applySearch() {
 
 document.getElementById("view-search").addEventListener("input", applySearch);
 
+// ---------- タブ切り替え ----------
+document.querySelectorAll("[data-vtab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-vtab]").forEach((b) =>
+      b.classList.toggle("active", b === btn));
+    ["events", "ranking"].forEach((t) => {
+      document.getElementById("vtab-" + t).classList.toggle("hidden", t !== btn.dataset.vtab);
+    });
+  });
+});
+
 if (db) loadViewer();
