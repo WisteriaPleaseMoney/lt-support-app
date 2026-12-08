@@ -387,6 +387,11 @@ a.file-link { color: var(--md-sys-color-primary); }
   background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
   box-shadow: none;
 }
+.pw-btn {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  box-shadow: none;
+}
 .login-error { color: var(--md-sys-color-error); font-size: 0.875rem; min-height: 1.2em; }
 #delete-event { margin-left: 8px; }
 
