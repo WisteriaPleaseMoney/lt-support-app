@@ -10,9 +10,10 @@ const isConfigured =
   cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
 
 let db = null;
-if (isConfigured) {
+if (isConfigured && window.supabase) {
   db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 } else {
+  // 設定未完了、またはライブラリ（CDN）の読み込み失敗時はこちらに落とす
   document.getElementById("setup-warning").classList.remove("hidden");
 }
 
@@ -272,7 +273,7 @@ async function loadDetailTalks(eventId) {
     let fileHtml = "";
     if (t.file_path) {
       const url = fileUrl(t.file_path);
-      fileHtml = ` <a class="file-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
+      fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML = `<span><strong>${esc(t.members?.name || "?")}</strong>：${esc(t.theme)}${fileHtml}</span>`;
     const del = document.createElement("button");
@@ -370,7 +371,7 @@ async function loadHistory() {
     let fileHtml = "";
     if (t.file_path) {
       const url = fileUrl(t.file_path);
-      fileHtml = ` <a class="file-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
+      fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML =
       `<span><strong>${esc(t.theme)}</strong><br>` +
