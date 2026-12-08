@@ -366,6 +366,27 @@ a.file-link { color: var(--md-sys-color-primary); }
 }
 #login-view { max-width: 960px; margin: 24px auto 0; padding: 0 24px; }
 .login-card { max-width: 480px; margin: 0 auto; }
+.login-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.75rem;
+}
+.login-divider::before, .login-divider::after {
+  content: ""; flex: 1;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+#passkey-login-btn {
+  width: 100%;
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  border: 1px solid var(--md-sys-color-outline);
+  box-shadow: none;
+}
+#passkey-login-btn:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  box-shadow: none;
+}
 .login-error { color: var(--md-sys-color-error); font-size: 0.875rem; min-height: 1.2em; }
 #delete-event { margin-left: 8px; }
 
