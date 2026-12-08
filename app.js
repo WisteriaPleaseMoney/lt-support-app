@@ -397,6 +397,11 @@ function setAuthUI(session) {
   }
 }
 
+// メール認証は非常時のみ：普段は隠し、トグルで開く
+document.getElementById("magiclink-toggle").addEventListener("click", () => {
+  document.getElementById("login-form").classList.toggle("hidden");
+});
+
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!db) return;
