@@ -125,13 +125,13 @@ body {
 header {
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
-  padding: 16px 24px 8px;
-  max-width: 880px;
+  padding: 28px 24px 12px;
+  max-width: 960px;
   margin: 0 auto;
 }
 header h1 {
   margin: 0;
-  font-size: 1.375rem; /* title-large */
+  font-size: 1.75rem; /* headline-medium 相当 */
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -141,7 +141,7 @@ header h1 {
   font-size: 0.875rem; /* body-medium */
 }
 
-main { max-width: 880px; margin: 0 auto; padding: 16px 24px 24px; }
+main { max-width: 960px; margin: 0 auto; padding: 16px 24px 24px; }
 footer { text-align: center; padding: 16px 24px 32px; }
 
 .muted { color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
@@ -149,7 +149,7 @@ footer { text-align: center; padding: 16px 24px 32px; }
 
 /* ---------- 警告（error-container） ---------- */
 .warning {
-  max-width: 880px;
+  max-width: 960px;
   margin: 16px auto 0;
   padding: 12px 16px;
   background: var(--md-sys-color-error-container);
@@ -160,8 +160,12 @@ footer { text-align: center; padding: 16px 24px 32px; }
 
 /* ---------- Tabs（MD3 Secondary tabs） ---------- */
 .tabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--md-sys-color-surface);
   display: flex;
-  max-width: 880px;
+  max-width: 960px;
   margin: 8px auto 0;
   padding: 0 24px;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
@@ -344,7 +348,7 @@ a.file-link { color: var(--md-sys-color-primary); }
   display: flex; align-items: center; gap: 8px;
   margin-top: 8px;
 }
-#login-view { max-width: 880px; margin: 24px auto 0; padding: 0 24px; }
+#login-view { max-width: 960px; margin: 24px auto 0; padding: 0 24px; }
 .login-card { max-width: 480px; margin: 0 auto; }
 .login-error { color: var(--md-sys-color-error); font-size: 0.875rem; min-height: 1.2em; }
 #delete-event { margin-left: 8px; }
@@ -358,3 +362,16 @@ a.file-link { color: var(--md-sys-color-primary); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* ---------- 参加者ページ ---------- */
+#view-events section + section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+#view-events h3 {
+  margin: 0 0 8px;
+  font-size: 1.125rem; /* title-medium〜large */
+  font-weight: 500;
+}
+#view-events h3 .muted { margin-left: 8px; font-size: 0.875rem; }
