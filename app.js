@@ -427,6 +427,23 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
   await db.auth.signOut();
 });
 
+// ---------- パスワードログイン（非常用） ----------
+// メール送信レート制限でマジックリンクが使えない場合の予備手段。
+// アカウント作成は無効化済みで、パスワードは管理者ユーザーのものだけが有効。
+document.getElementById("password-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db) return;
+  const email = document.getElementById("pw-email").value.trim();
+  const password = document.getElementById("pw-password").value;
+  const errBox = document.getElementById("password-error");
+  errBox.textContent = "";
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
+    errBox.textContent = "ログインに失敗しました。メールアドレスとパスワードを確認してください。";
+  }
+  // 成功時は onAuthStateChange 側で画面が切り替わる
+});
+
 // ---------- パスキー（Supabase Auth の実験的サポート） ----------
 // 登録はログイン済みの管理者のみ。ログインは discoverable credential 方式で
 // メールアドレス不要。未対応環境ではボタンを隠す。
