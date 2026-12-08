@@ -437,7 +437,7 @@ if (!window.PublicKeyCredential || !db?.auth?.signInWithPasskey) {
 
 document.getElementById("passkey-login-btn").addEventListener("click", async () => {
   if (!db) return;
-  const errBox = document.getElementById("login-error");
+  const errBox = document.getElementById("passkey-error");
   errBox.textContent = "";
   try {
     const { error } = await db.auth.signInWithPasskey();
