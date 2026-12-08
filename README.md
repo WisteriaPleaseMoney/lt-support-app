@@ -27,6 +27,17 @@ Discordコミュニティのライトニングトーク（LT）会を運営す�
 権限の考え方：anon（未ログイン）は読み取りのみ、authenticated（ログイン済み）は全操作。
 この制限は画面制御だけでなく、RLSポリシーとテーブル権限でも強制しています。
 
+### E2Eテスト（Playwright）
+
+実際のブラウザ（Chromium）で公開サイトを開いて操作するテストです。
+
+- `tests/viewer.spec.js` — 参加者用ページ：表示、タブ切り替え、検索欄、フッター表記
+- `tests/admin.spec.js` — 管理者用ページ：ログイン状態で開催回の作成（カレンダーで日付選択）→編集→削除、メンバーの登録→削除
+- `tests/auth.setup.js` — テスト用管理者のセッションを Supabase Auth（パスワード方式）で取得し、ブラウザのログイン状態として保存
+
+ローカル実行: `npm install` → `npx playwright install chromium` → `npm run test:e2e`
+（対象は既定で公開サイト。`E2E_BASE_URL` で変更可。管理者テストは `TEST_EMAIL` / `TEST_PASSWORD` 環境変数が必要で、未設定時は自動スキップ）
+
 ## テスト
 
 | テスト | 内容 | 実行 |
