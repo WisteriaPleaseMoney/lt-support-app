@@ -10,6 +10,6 @@
 // ============================================================
 
 window.LT_CONFIG = {
-  SUPABASE_URL: "https://xxxxxxxxxxxx.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY"
+  SUPABASE_URL: "https://lphfnccauwgpksafbxdm.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_JIfCVCSQl7IYXYjCe4yHZA_n0Rk_ejq"
 };
