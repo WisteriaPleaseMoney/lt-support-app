@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LT会サポート（参加者用）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span class="material-symbols-rounded">bolt</span> LT会サポート</h1>
+  <p class="subtitle">ライトニングトーク会の記録（参加者用・閲覧のみ）</p>
+</header>
+
+<div id="setup-warning" class="warning hidden">
+  <strong>データの読み込み設定が未完了です。</strong>
+  管理者にお問い合わせください。
+</div>
+
+<main>
+  <div class="card">
+    <h2><span class="material-symbols-rounded">search</span> 過去の発表を検索</h2>
+    <input type="search" id="view-search" placeholder="テーマ・発表者名で検索">
+  </div>
+
+  <div class="card">
+    <h2><span class="material-symbols-rounded">event</span> 開催回と発表</h2>
+    <div id="view-events"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="material-symbols-rounded">leaderboard</span> メンバー一覧・ランキング</h2>
+    <table id="view-member-table">
+      <thead>
+        <tr><th>名前</th><th>参加回数</th><th>発表回数</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  <p class="muted">LT会サポート（参加者用） — 閲覧専用ページです</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="view.js"></script>
+</body>
+</html>
