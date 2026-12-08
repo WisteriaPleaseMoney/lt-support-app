@@ -121,7 +121,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  font-family: Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+  font-family: "Zen Maru Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   line-height: 1.6;
@@ -306,10 +306,14 @@ button.danger:hover { background: color-mix(in srgb, var(--md-sys-color-error) 9
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
+.list li > span:first-child { flex: 1; min-width: 0; }
+.list li > .badge, .list li > button { flex-shrink: 0; }
+/* 開催回一覧の日付は途中で割らない */
+#event-list li .muted { white-space: nowrap; }
 .list li:last-child { border-bottom: none; }
 .list .clickable { cursor: pointer; padding-left: 8px; padding-right: 8px; margin-left: -8px; margin-right: -8px; border-radius: var(--md-sys-shape-corner-extra-small); transition: background-color 150ms var(--md-motion-standard); }
 .list .clickable:hover { background: var(--md-sys-color-surface-container-high); }
@@ -346,6 +350,36 @@ th {
 }
 td { font-size: 0.875rem; }
 
+/* ランキング表：回数列は内容幅に絞り、名前列を広く使う */
+#view-member-table th:nth-child(2), #view-member-table th:nth-child(3),
+#view-member-table td:nth-child(2), #view-member-table td:nth-child(3) {
+  width: 5.5em;
+  white-space: nowrap;
+}
+/* 管理側メンバー表：回数列と削除列を絞り、名前列を広く使う */
+#member-table th:nth-child(2), #member-table th:nth-child(3),
+#member-table td:nth-child(2), #member-table td:nth-child(3) {
+  width: 3.5em;
+  white-space: nowrap;
+}
+#member-table th:nth-child(4), #member-table td:nth-child(4) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* ---------- 改行制御 ---------- */
+/* 短いUI文では単語・文節の途中で折らない（はみ出す場合のみ任意位置で折る） */
+h1, h2, h3, .subtitle, .warning, footer p, .login-card p,
+button, .tab, th, label, .badge, #detail-meta, #history-list .muted {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+p { text-wrap: pretty; }
+h2 { text-wrap: balance; }
+.list li strong { word-break: keep-all; overflow-wrap: anywhere; }
+/* フッターの区切り＋リンクはひとかたまりで改行させる */
+.footer-link-unit { white-space: nowrap; }
+
 /* ---------- Badge / Chip ---------- */
 .badge {
   background: var(--md-sys-color-secondary-container);
@@ -363,6 +397,12 @@ a.file-link { color: var(--md-sys-color-primary); }
 .auth-bar {
   display: flex; align-items: center; gap: 8px;
   margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#user-email {
+  flex: 1 1 auto; min-width: 0; margin-right: auto;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #login-view { max-width: 960px; margin: 24px auto 0; padding: 0 24px; }
 .login-card { max-width: 480px; margin: 0 auto; }
@@ -391,6 +431,11 @@ a.file-link { color: var(--md-sys-color-primary); }
   header, main { padding-left: 16px; padding-right: 16px; }
   .tabs { padding: 0 8px; }
   .card { padding: 16px; }
+  /* 認証バー：メールは1行占有、ボタン類は次行にまとめる */
+  #user-email { flex-basis: 100%; }
+  /* テーブル：余白を詰めて名前列を確保する */
+  th, td { padding: 10px 4px; }
+  #member-table td button { padding: 6px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
