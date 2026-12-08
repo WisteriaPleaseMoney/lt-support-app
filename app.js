@@ -20,6 +20,20 @@ const STORAGE_BUCKET = "slides";
 let currentEventId = null;
 let currentEvent = null;
 
+// ---------- 日付入力（flatpickr：カレンダー付きテキスト入力） ----------
+// 保存形式は Y-m-d のままなので、DB側の形式（date型）とそのまま一致する。
+let fpCreate = null, fpEdit = null;
+if (window.flatpickr) {
+  const fpOpts = {
+    locale: "ja",
+    dateFormat: "Y-m-d",
+    allowInput: true,
+    disableMobile: true
+  };
+  fpCreate = flatpickr("#event-date", fpOpts);
+  fpEdit = flatpickr("#edit-date", fpOpts);
+}
+
 // ---------- ユーティリティ ----------
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -101,6 +115,7 @@ document.getElementById("event-form").addEventListener("submit", async (e) => {
   });
   if (error) return alert("作成に失敗しました: " + error.message);
   e.target.reset();
+  if (fpCreate) fpCreate.clear();
   loadEvents();
 });
 
@@ -111,7 +126,8 @@ async function openEvent(ev) {
   document.getElementById("detail-title").textContent = ev.title;
   document.getElementById("detail-meta").textContent =
     ev.event_date + (ev.memo ? " ／ " + ev.memo : "");
-  document.getElementById("edit-date").value = ev.event_date;
+  if (fpEdit) fpEdit.setDate(ev.event_date, false);
+  else document.getElementById("edit-date").value = ev.event_date;
   document.getElementById("edit-title").value = ev.title;
   document.getElementById("edit-memo").value = ev.memo || "";
   showTab("event-detail");
