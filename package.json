@@ -1,0 +1,15 @@
+{
+  "name": "lt-support-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LT会サポート（静的サイト＋Supabase）。テストは Playwright で実行する。",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:smoke": "node scripts/smoke-test.mjs",
+    "test:integration": "node scripts/integration-test.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  },
+  "type": "module"
+}
