@@ -25,13 +25,6 @@
   <div class="card login-card">
     <h2>管理者ログイン</h2>
     <p class="muted">このページはLT会の管理者専用です。参加者の方は <a class="file-link" href="index.html">参加者用ページ</a> をご覧ください。</p>
-    <form id="login-form">
-      <label>メールアドレス <input type="email" id="login-email" autocomplete="email" required></label>
-      <button type="submit"><span class="material-symbols-rounded">mail</span>ログインリンクを送信</button>
-      <p id="login-error" class="login-error"></p>
-      <p id="login-sent" class="muted hidden">ログインリンクをメールで送信しました。メール内のリンクを開くと、このページにログインした状態で戻ってきます。</p>
-    </form>
-    <div class="login-divider"><span>または</span></div>
     <button type="button" id="passkey-login-btn"><span class="material-symbols-rounded">passkey</span>パスキーでログイン</button>
     <p id="passkey-error" class="login-error"></p>
     <p class="muted">パスキーを登録済みの管理者は、生体認証などでログインできます。</p>
@@ -41,7 +34,15 @@
       <label>パスワード <input type="password" id="pw-password" autocomplete="current-password" required></label>
       <button type="submit" class="pw-btn"><span class="material-symbols-rounded">password</span>パスワードでログイン</button>
       <p id="password-error" class="login-error"></p>
-      <p class="muted">メール送信の制限などでリンクが使えないときの非常用です。</p>
+    </form>
+    <p class="login-fallback">
+      <button type="button" id="magiclink-toggle" class="link-btn">他の方法でログインできないとき（メール認証）</button>
+    </p>
+    <form id="login-form" class="hidden">
+      <label>メールアドレス <input type="email" id="login-email" autocomplete="email" required></label>
+      <button type="submit"><span class="material-symbols-rounded">mail</span>ログインリンクを送信</button>
+      <p id="login-error" class="login-error"></p>
+      <p id="login-sent" class="muted hidden">ログインリンクをメールで送信しました。メール内のリンクを開くと、このページにログインした状態で戻ってきます。</p>
     </form>
   </div>
 </section>
