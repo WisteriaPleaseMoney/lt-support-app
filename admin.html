@@ -35,6 +35,14 @@
     <button type="button" id="passkey-login-btn"><span class="material-symbols-rounded">passkey</span>パスキーでログイン</button>
     <p id="passkey-error" class="login-error"></p>
     <p class="muted">パスキーを登録済みの管理者は、生体認証などでログインできます。</p>
+    <div class="login-divider"><span>または</span></div>
+    <form id="password-form">
+      <label>メールアドレス <input type="email" id="pw-email" autocomplete="email" required></label>
+      <label>パスワード <input type="password" id="pw-password" autocomplete="current-password" required></label>
+      <button type="submit" class="pw-btn"><span class="material-symbols-rounded">password</span>パスワードでログイン</button>
+      <p id="password-error" class="login-error"></p>
+      <p class="muted">メール送信の制限などでリンクが使えないときの非常用です。</p>
+    </form>
   </div>
 </section>
 
