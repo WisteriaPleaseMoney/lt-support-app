@@ -4,26 +4,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LT会サポート</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>⚡ LT会サポート</h1>
-  <p class="subtitle">ライトニングトーク会の運営補助アプリ（手動記録版）</p>
+  <h1><span class="material-symbols-rounded">bolt</span> LT会サポート</h1>
+  <p class="subtitle">ライトニングトーク会の運営補助アプリ（管理者用）</p>
+  <div id="auth-bar" class="auth-bar hidden">
+    <span id="user-email" class="muted"></span>
+    <button id="logout-btn" class="link-btn"><span class="material-symbols-rounded">logout</span>ログアウト</button>
+  </div>
 </header>
+
+<!-- ログイン -->
+<section id="login-view" class="hidden">
+  <div class="card login-card">
+    <h2>管理者ログイン</h2>
+    <p class="muted">このページはLT会の管理者専用です。参加者の方は <a class="file-link" href="view.html">参加者用ページ</a> をご覧ください。</p>
+    <form id="login-form">
+      <label>メールアドレス <input type="email" id="login-email" autocomplete="username" required></label>
+      <label>パスワード <input type="password" id="login-password" autocomplete="current-password" required></label>
+      <button type="submit"><span class="material-symbols-rounded">login</span>ログイン</button>
+      <p id="login-error" class="login-error"></p>
+    </form>
+  </div>
+</section>
 
 <div id="setup-warning" class="warning hidden">
   <strong>Supabase未設定です。</strong>
   <code>config.js</code> に Supabase の URL と anon キーを設定してください。手順は README.md を参照してください。
 </div>
 
-<nav class="tabs">
-  <button data-tab="events" class="tab active">開催回</button>
-  <button data-tab="members" class="tab">メンバー</button>
-  <button data-tab="history" class="tab">過去の発表</button>
+<nav class="tabs requires-auth hidden">
+  <button data-tab="events" class="tab active"><span class="material-symbols-rounded">event</span>開催回</button>
+  <button data-tab="members" class="tab"><span class="material-symbols-rounded">group</span>メンバー</button>
+  <button data-tab="history" class="tab"><span class="material-symbols-rounded">history</span>過去の発表</button>
 </nav>
 
-<main>
+<main class="requires-auth hidden">
   <!-- 開催回一覧 -->
   <section id="tab-events" class="tab-panel">
     <div class="card">
@@ -32,7 +51,7 @@
         <label>開催日 <input type="date" id="event-date" required></label>
         <label>タイトル <input type="text" id="event-title" placeholder="例：第12回 LT会" required></label>
         <label>メモ <input type="text" id="event-memo" placeholder="任意"></label>
-        <button type="submit">作成する</button>
+        <button type="submit"><span class="material-symbols-rounded">add</span>作成する</button>
       </form>
     </div>
     <div class="card">
@@ -43,15 +62,26 @@
 
   <!-- 開催回詳細 -->
   <section id="tab-event-detail" class="tab-panel hidden">
-    <button id="back-to-events" class="link-btn">← 開催回一覧に戻る</button>
+    <button id="back-to-events" class="link-btn"><span class="material-symbols-rounded">arrow_back</span>開催回一覧に戻る</button>
     <h2 id="detail-title"></h2>
     <p id="detail-meta" class="muted"></p>
+
+    <div class="card">
+      <h3>開催回を編集</h3>
+      <form id="event-edit-form">
+        <label>開催日 <input type="date" id="edit-date" required></label>
+        <label>タイトル <input type="text" id="edit-title" required></label>
+        <label>メモ <input type="text" id="edit-memo" placeholder="任意"></label>
+        <button type="submit"><span class="material-symbols-rounded">check</span>変更を保存</button>
+        <button type="button" id="delete-event" class="danger"><span class="material-symbols-rounded">delete</span>この開催回を削除</button>
+      </form>
+    </div>
 
     <div class="card">
       <h3>参加者チェック</h3>
       <p class="muted">参加したメンバーにチェックを入れて保存してください。</p>
       <div id="attendance-list" class="checklist"></div>
-      <button id="save-attendance">参加者を保存</button>
+      <button id="save-attendance"><span class="material-symbols-rounded">check</span>参加者を保存</button>
     </div>
 
     <div class="card">
@@ -64,7 +94,7 @@
         <label>スライドファイル（任意）
           <input type="file" id="talk-file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt">
         </label>
-        <button type="submit">登録する</button>
+        <button type="submit"><span class="material-symbols-rounded">add</span>登録する</button>
       </form>
     </div>
 
@@ -80,7 +110,7 @@
       <h2>メンバーを登録</h2>
       <form id="member-form">
         <label>名前 <input type="text" id="member-name" placeholder="例：Discordの表示名" required></label>
-        <button type="submit">登録する</button>
+        <button type="submit"><span class="material-symbols-rounded">person_add</span>登録する</button>
       </form>
     </div>
     <div class="card">
@@ -105,7 +135,7 @@
 </main>
 
 <footer>
-  <p class="muted">LT会サポート — データは Supabase に保存されます</p>
+  <p class="muted">LT会サポート — データは Supabase に保存されます ／ <a class="file-link" href="view.html">参加者用ページ</a></p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
