@@ -10,3 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: JS syntax check
         run: node --check app.js
+      - name: Config syntax check
+        run: node --check config.js
+      - name: Supabase API smoke test
+        run: node scripts/smoke-test.mjs
