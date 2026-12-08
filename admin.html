@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LT会サポート</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -48,7 +50,7 @@
     <div class="card">
       <h2>開催回を作成</h2>
       <form id="event-form">
-        <label>開催日 <input type="date" id="event-date" required></label>
+        <label>開催日 <input type="text" id="event-date" placeholder="クリックして日付を選択" autocomplete="off" required></label>
         <label>タイトル <input type="text" id="event-title" placeholder="例：第12回 LT会" required></label>
         <label>メモ <input type="text" id="event-memo" placeholder="任意"></label>
         <button type="submit"><span class="material-symbols-rounded">add</span>作成する</button>
@@ -69,7 +71,7 @@
     <div class="card">
       <h3>開催回を編集</h3>
       <form id="event-edit-form">
-        <label>開催日 <input type="date" id="edit-date" required></label>
+        <label>開催日 <input type="text" id="edit-date" placeholder="クリックして日付を選択" autocomplete="off" required></label>
         <label>タイトル <input type="text" id="edit-title" required></label>
         <label>メモ <input type="text" id="edit-memo" placeholder="任意"></label>
         <button type="submit"><span class="material-symbols-rounded">check</span>変更を保存</button>
@@ -139,6 +141,8 @@
   <p class="copyright">© 2026 <a class="file-link" href="https://github.com/WisteriaPleaseMoney" target="_blank" rel="noopener">WisteriaPleaseMoney</a>. All rights reserved. ／ 掲載されているスライド等の著作権は各発表者に帰属します</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
