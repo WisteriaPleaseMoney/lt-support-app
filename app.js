@@ -382,14 +382,25 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!db) return;
   const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-password").value;
   const errBox = document.getElementById("login-error");
+  const sentBox = document.getElementById("login-sent");
   errBox.textContent = "";
-  const { error } = await db.auth.signInWithPassword({ email, password });
+  sentBox.classList.add("hidden");
+  // マジックリンク方式：パスワード不要。リンクを開くとログイン状態になる。
+  // shouldCreateUser: false で、登録済み管理者以外はリンクを発行しない。
+  const { error } = await db.auth.signInWithOtp({
+    email,
+    options: {
+      emailRedirectTo: new URL("admin.html", window.location.href).href,
+      shouldCreateUser: false
+    }
+  });
   if (error) {
-    errBox.textContent = "ログインに失敗しました。メールアドレスとパスワードを確認してください。";
+    errBox.textContent = "送信に失敗しました。登録済みの管理者メールアドレスか確認してください。";
+  } else {
+    sentBox.classList.remove("hidden");
   }
-  // 成功時は onAuthStateChange 側で画面が切り替わる
+  // リンクを開いて戻ってきたら onAuthStateChange 側で画面が切り替わる
 });
 
 document.getElementById("logout-btn").addEventListener("click", async () => {
