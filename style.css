@@ -376,17 +376,8 @@ a.file-link { color: var(--md-sys-color-primary); }
   content: ""; flex: 1;
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
-#passkey-login-btn {
-  width: 100%;
-  background: transparent;
-  color: var(--md-sys-color-primary);
-  border: 1px solid var(--md-sys-color-outline);
-  box-shadow: none;
-}
-#passkey-login-btn:hover {
-  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
-  box-shadow: none;
-}
+#passkey-login-btn { width: 100%; }
+.login-fallback { text-align: center; margin: 16px 0 0; }
 .pw-btn {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
