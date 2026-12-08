@@ -50,6 +50,13 @@ create table if not exists public.attendances (
   primary key (event_id, member_id)
 );
 
+-- ---------- テーブルへの権限付与（Data APIから触るために必須） ----------
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete
+  on public.members, public.events, public.talks, public.attendances
+  to anon, authenticated;
+
 -- ---------- RLS（Row Level Security） ----------
 -- コミュニティ用途の簡易設定：anon / authenticated 両方に全操作を許可します。
 -- （上部の注意書きを必ず読んでください）
