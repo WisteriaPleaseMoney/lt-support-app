@@ -14,3 +14,10 @@ jobs:
         run: node --check config.js
       - name: Supabase API smoke test
         run: node scripts/smoke-test.mjs
+      - name: Integration test
+        env:
+            TEST_EMAIL: ${{ secrets.LT_TEST_EMAIL }}
+            TEST_PASSWORD: ${{ secrets.LT_TEST_PASSWORD }}
+        run: node scripts/integration-test.mjs
+      - name: View JS syntax check
+        run: node --check view.js
