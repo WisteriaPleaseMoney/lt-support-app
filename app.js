@@ -11,7 +11,9 @@ const isConfigured =
 
 let db = null;
 if (isConfigured && window.supabase) {
-  db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+    auth: { experimental: { passkey: true } } // パスキー（ベータ機能）のオプトイン
+  });
 } else {
   // 設定未完了、またはライブラリ（CDN）の読み込み失敗時はこちらに落とす
   document.getElementById("setup-warning").classList.remove("hidden");
@@ -423,6 +425,40 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
 document.getElementById("logout-btn").addEventListener("click", async () => {
   if (!db) return;
   await db.auth.signOut();
+});
+
+// ---------- パスキー（Supabase Auth の実験的サポート） ----------
+// 登録はログイン済みの管理者のみ。ログインは discoverable credential 方式で
+// メールアドレス不要。未対応環境ではボタンを隠す。
+if (!window.PublicKeyCredential || !db?.auth?.signInWithPasskey) {
+  document.getElementById("passkey-login-btn")?.classList.add("hidden");
+  document.getElementById("passkey-register-btn")?.classList.add("hidden");
+}
+
+document.getElementById("passkey-login-btn").addEventListener("click", async () => {
+  if (!db) return;
+  const errBox = document.getElementById("login-error");
+  errBox.textContent = "";
+  try {
+    const { error } = await db.auth.signInWithPasskey();
+    if (error) {
+      errBox.textContent = "パスキーでのログインに失敗しました：" + error.message;
+    }
+    // 成功時は onAuthStateChange 側で画面が切り替わる
+  } catch {
+    errBox.textContent = "パスキーでのログインに失敗しました。";
+  }
+});
+
+document.getElementById("passkey-register-btn").addEventListener("click", async () => {
+  if (!db) return;
+  try {
+    const { error } = await db.auth.registerPasskey();
+    if (error) return alert("パスキーの登録に失敗しました：" + error.message);
+    alert("パスキーを登録しました。次回からパスキーでログインできます。");
+  } catch {
+    alert("パスキーの登録に失敗しました。");
+  }
 });
 
 // ---------- 初期表示 ----------
