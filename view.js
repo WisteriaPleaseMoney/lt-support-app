@@ -9,9 +9,10 @@ const isConfigured =
   cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
 
 let db = null;
-if (isConfigured) {
+if (isConfigured && window.supabase) {
   db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 } else {
+  // 設定未完了、またはライブラリ（CDN）の読み込み失敗時はこちらに落とす
   document.getElementById("setup-warning").classList.remove("hidden");
 }
 
@@ -54,7 +55,7 @@ async function loadViewer() {
           ? "<li class='muted'>発表はまだ登録されていません</li>"
           : evTalks.map((t) => {
               const link = t.file_path
-                ? ` <a class="file-link" href="${fileUrl(t.file_path)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "スライド")}</a>`
+                ? ` <a class="file-link slide-link" href="${fileUrl(t.file_path)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "スライド")}</a>`
                 : "";
               return `<li data-talk-id="${t.id}"><span><strong>${esc(t.members?.name || "?")}</strong>：${esc(t.theme)}${link}</span></li>`;
             }).join("");
