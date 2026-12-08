@@ -53,8 +53,11 @@
   --md-motion-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
+:root { color-scheme: light; }
+
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     /* Color — MD3 baseline dark scheme (seed: #6750A4) */
     --md-sys-color-primary: #d0bcff;
     --md-sys-color-on-primary: #381e72;
@@ -366,6 +369,33 @@ a.file-link { color: var(--md-sys-color-primary); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+}
+
+/* ---------- flatpickr（カレンダー）をMD3トークンに寄せる ---------- */
+.flatpickr-calendar {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-sys-shape-corner-large);
+  box-shadow: 0 4px 8px 3px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.3);
+  font-family: inherit;
+}
+.flatpickr-day { color: var(--md-sys-color-on-surface); border-radius: var(--md-sys-shape-corner-full); }
+.flatpickr-day:hover { background: var(--md-sys-color-surface-container-highest); }
+.flatpickr-day.selected, .flatpickr-day.selected:hover {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-color: var(--md-sys-color-primary);
+}
+.flatpickr-day.today { border-color: var(--md-sys-color-primary); }
+.flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-weekday, span.flatpickr-weekday {
+  color: var(--md-sys-color-on-surface);
+  background: transparent;
+}
+.flatpickr-current-month input.cur-year { color: var(--md-sys-color-on-surface); }
+.flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month {
+  fill: var(--md-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 /* ---------- 参加者ページ ---------- */
