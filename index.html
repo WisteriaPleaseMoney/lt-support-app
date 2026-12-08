@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LT会サポート</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>⚡ LT会サポート</h1>
+  <p class="subtitle">ライトニングトーク会の運営補助アプリ（手動記録版）</p>
+</header>
+
+<div id="setup-warning" class="warning hidden">
+  <strong>Supabase未設定です。</strong>
+  <code>config.js</code> に Supabase の URL と anon キーを設定してください。手順は README.md を参照してください。
+</div>
+
+<nav class="tabs">
+  <button data-tab="events" class="tab active">開催回</button>
+  <button data-tab="members" class="tab">メンバー</button>
+  <button data-tab="history" class="tab">過去の発表</button>
+</nav>
+
+<main>
+  <!-- 開催回一覧 -->
+  <section id="tab-events" class="tab-panel">
+    <div class="card">
+      <h2>開催回を作成</h2>
+      <form id="event-form">
+        <label>開催日 <input type="date" id="event-date" required></label>
+        <label>タイトル <input type="text" id="event-title" placeholder="例：第12回 LT会" required></label>
+        <label>メモ <input type="text" id="event-memo" placeholder="任意"></label>
+        <button type="submit">作成する</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>開催回一覧</h2>
+      <ul id="event-list" class="list"></ul>
+    </div>
+  </section>
+
+  <!-- 開催回詳細 -->
+  <section id="tab-event-detail" class="tab-panel hidden">
+    <button id="back-to-events" class="link-btn">← 開催回一覧に戻る</button>
+    <h2 id="detail-title"></h2>
+    <p id="detail-meta" class="muted"></p>
+
+    <div class="card">
+      <h3>参加者チェック</h3>
+      <p class="muted">参加したメンバーにチェックを入れて保存してください。</p>
+      <div id="attendance-list" class="checklist"></div>
+      <button id="save-attendance">参加者を保存</button>
+    </div>
+
+    <div class="card">
+      <h3>発表を登録</h3>
+      <form id="talk-form">
+        <label>発表者
+          <select id="talk-member" required></select>
+        </label>
+        <label>テーマ <input type="text" id="talk-theme" placeholder="例：Docker入門" required></label>
+        <label>スライドファイル（任意）
+          <input type="file" id="talk-file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt">
+        </label>
+        <button type="submit">登録する</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>この回の発表</h3>
+      <ul id="detail-talks" class="list"></ul>
+    </div>
+  </section>
+
+  <!-- メンバー管理 -->
+  <section id="tab-members" class="tab-panel hidden">
+    <div class="card">
+      <h2>メンバーを登録</h2>
+      <form id="member-form">
+        <label>名前 <input type="text" id="member-name" placeholder="例：Discordの表示名" required></label>
+        <button type="submit">登録する</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>メンバー一覧・ランキング</h2>
+      <table id="member-table">
+        <thead>
+          <tr><th>名前</th><th>参加回数</th><th>発表回数</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 過去の発表 -->
+  <section id="tab-history" class="tab-panel hidden">
+    <div class="card">
+      <h2>過去の発表を検索</h2>
+      <input type="search" id="history-search" placeholder="テーマ・発表者名で検索">
+      <ul id="history-list" class="list"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="muted">LT会サポート — データは Supabase に保存されます</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
