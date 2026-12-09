@@ -448,7 +448,34 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
 
 document.getElementById("logout-btn").addEventListener("click", async () => {
   if (!db) return;
+  document.getElementById("pw-change-panel").classList.add("hidden");
   await db.auth.signOut();
+});
+
+// ---------- パスワード変更（ログイン中） ----------
+document.getElementById("pw-change-btn").addEventListener("click", () => {
+  document.getElementById("pw-change-panel").classList.toggle("hidden");
+});
+
+document.getElementById("pw-change-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db) return;
+  const newPw = document.getElementById("pw-new").value;
+  const errBox = document.getElementById("pw-change-error");
+  const doneBox = document.getElementById("pw-change-done");
+  errBox.textContent = "";
+  doneBox.classList.add("hidden");
+  if (newPw.length < 10) {
+    errBox.textContent = "パスワードは10文字以上にしてください。";
+    return;
+  }
+  const { error } = await db.auth.updateUser({ password: newPw });
+  if (error) {
+    errBox.textContent = "変更に失敗しました。いったんログアウトして、ログインし直してからお試しください。";
+    return;
+  }
+  doneBox.classList.remove("hidden");
+  document.getElementById("pw-new").value = "";
 });
 
 // ---------- パスワードログイン（非常用） ----------

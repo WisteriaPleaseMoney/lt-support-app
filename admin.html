@@ -27,6 +27,7 @@
   <div id="auth-bar" class="auth-bar hidden">
     <span id="user-email" class="muted"></span>
     <button id="passkey-register-btn" class="link-btn"><span class="material-symbols-rounded">passkey</span>パスキーを登録</button>
+    <button id="pw-change-btn" class="link-btn"><span class="material-symbols-rounded">key</span>パスワード変更</button>
     <button id="logout-btn" class="link-btn"><span class="material-symbols-rounded">logout</span>ログアウト</button>
   </div>
 </header>
@@ -62,6 +63,19 @@
   <strong>Supabase未設定です。</strong>
   <code>config.js</code> に Supabase の URL と anon キーを設定してください。手順は README.md を参照してください。
 </div>
+
+<section id="pw-change-panel" class="hidden">
+  <div class="card">
+    <h2>管理者パスワードの変更</h2>
+    <p class="muted">新しいパスワード（10文字以上）を設定します。パスキーでのログインには影響しません。</p>
+    <form id="pw-change-form">
+      <label>新しいパスワード <input type="password" id="pw-new" autocomplete="new-password" required></label>
+      <button type="submit"><span class="material-symbols-rounded">key</span>変更する</button>
+      <p id="pw-change-error" class="login-error"></p>
+      <p id="pw-change-done" class="hidden">パスワードを変更しました。</p>
+    </form>
+  </div>
+</section>
 
 <nav class="tabs requires-auth hidden">
   <button data-tab="events" class="tab active"><span class="material-symbols-rounded">event</span>開催回</button>
