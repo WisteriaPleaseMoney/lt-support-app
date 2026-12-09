@@ -375,6 +375,11 @@ button.danger:hover { background: color-mix(in srgb, var(--md-sys-color-error) 9
 .crown-1 { color: #e6a817; }
 .crown-2 { color: #9aa0a6; }
 .crown-3 { color: #c47f42; }
+/* 順位バッジ：王冠の有無・数字の桁数で横位置がずれないよう固定幅にする */
+.rank-badge { display: inline-flex; align-items: center; width: 52px; vertical-align: middle; }
+.rank-badge .crown { margin-right: 2px; }
+.crown-spacer { display: inline-block; width: 22px; flex: none; }
+.rank-num { font-weight: 700; }
 
 /* ---------- List ---------- */
 .list { list-style: none; margin: 0; padding: 0; }
@@ -618,7 +623,7 @@ a.file-link { color: var(--md-sys-color-primary); }
 .talk-create-form, .talk-edit-form { margin-top: 10px; }
 .inline-check { display: flex; gap: 6px; align-items: center; }
 .discord-id {
-  display: block; margin-left: 32px;
+  display: block; margin-left: 84px;
   color: var(--md-sys-color-on-surface-variant);
   font-size: 0.85em;
 }

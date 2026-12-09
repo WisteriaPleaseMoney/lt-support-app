@@ -193,7 +193,7 @@ function renderRanking() {
   const base = profilesCache
     .map((p) => ({ ...p, att: attCount[p.id] || 0, talk: talkCount[p.id] || 0 }));
   const nameCell = (m, rank, count) =>
-    `<td>${crownHtml(rank, count)}${avatarHtml(m, m.display_name)}${esc(m.display_name)}${m.discord_id ? `<span class="discord-id">Discord: ${esc(m.discord_id)}</span>` : ""}</td>`;
+    `<td><span class="rank-badge">${count > 0 && rank <= 2 ? crownHtml(rank, count) : '<span class="crown-spacer"></span>'}<span class="rank-num">${rank + 1}</span></span>${avatarHtml(m, m.display_name)}${esc(m.display_name)}${m.discord_id ? `<span class="discord-id">Discord: ${esc(m.discord_id)}</span>` : ""}</td>`;
   const empty = "<tr><td colspan='2' class='muted'>メンバーが未登録です</td></tr>";
   const byName = (a, b) => a.display_name.localeCompare(b.display_name);
   const attRows = [...base].sort((a, b) => b.att - a.att || b.talk - a.talk || byName(a, b));
