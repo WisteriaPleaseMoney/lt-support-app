@@ -672,6 +672,11 @@ a.file-link { color: var(--md-sys-color-primary); }
 }
 .faq dt { font-weight: 700; margin-top: 14px; }
 .faq dd { margin: 4px 0 0; }
+
+/* ---------- プライバシーポリシー ---------- */
+.policy p, .policy li { line-height: 1.85; }
+.policy h3 { margin-top: 28px; }
+.policy li { margin: 6px 0; }
 .inline-check { display: flex; gap: 6px; align-items: center; }
 .discord-id {
   display: block; margin-left: 84px;

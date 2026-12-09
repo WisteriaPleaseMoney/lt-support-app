@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  // テーマの初期設定（描画前に適用してちらつきを防ぐ）
+  try {
+    var savedTheme = localStorage.getItem("lt-theme");
+    if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme;
+  } catch (e) {}
+</script>
+<title>プライバシーポリシー | うさねこLT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=20261209-2">
+</head>
+<body>
+<header>
+  <h1><span class="material-symbols-rounded">bolt</span> うさねこLT</h1>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ライト／ダークモードを切り替え" title="ライト／ダークモードを切り替え"><span class="material-symbols-rounded">dark_mode</span></button>
+  <p class="subtitle">プライバシーポリシー</p>
+</header>
+
+<main>
+  <div class="card policy">
+    <h2><span class="material-symbols-rounded">privacy_tip</span> プライバシーポリシー</h2>
+    <p>「うさねこLT」（以下「当サイト」）は、Discordコミュニティ「うさねこサーバー」内で実施するLT（ライトニングトーク）会の開催と発表内容を記録するためのサイトです。当サイトにおける利用者の情報の取り扱いについて、以下のとおりプライバシーポリシー（以下「本ポリシー」）を定めます。</p>
+
+    <h3>1. 取得する情報</h3>
+    <p>当サイトでは、アカウント登録およびサービスの利用にあたり、以下の情報を取得します。</p>
+    <ul>
+      <li><strong>アカウント情報</strong>：ログインID、パスワード（ハッシュ化されたもの）、表示名、Discord ID（任意）、プロフィール用アイコン画像（任意）、パスキーの公開鍵（登録した場合）</li>
+      <li><strong>利用者が登録する情報</strong>：発表のタイトル、アップロードした資料ファイル、参加表明の記録</li>
+      <li><strong>自動的に保存される情報</strong>：テーマ（ライト／ダーク）の設定とログイン状態を保持するためのセッション情報（いずれも利用者のブラウザの localStorage に保存されます）</li>
+    </ul>
+    <p>なお、当サイトでは広告配信やアクセス解析のための Cookie は使用していません。</p>
+
+    <h3>2. 利用目的</h3>
+    <p>取得した情報は、以下の目的の範囲内でのみ利用します。</p>
+    <ul>
+      <li>LT会の開催回・発表内容・参加状況を当サイト上に表示するため</li>
+      <li>ログイン認証など、アカウントの本人確認のため</li>
+      <li>参加回数・発表回数の集計（ランキング表示）のため</li>
+      <li>不正利用の防止など、当サイトの安全な運営のため</li>
+    </ul>
+
+    <h3>3. 外部での利用・第三者への提供</h3>
+    <p>管理者は、当サイトに登録されたデータを<strong>当サイトの運営以外の目的で利用することは一切ありません</strong>。また、法令に基づく場合を除き、取得した情報を第三者へ提供・販売することもありません。</p>
+
+    <h3>4. 利用している外部サービス</h3>
+    <p>当サイトは、以下の外部サービスを利用して構築されています。データの保存・処理はこれらのサービスの基盤上で行われ、各サービスにおける情報の取り扱いについては各提供事業者のポリシーがあわせて適用されます。</p>
+    <ul>
+      <li><strong>GitHub Pages</strong>（GitHub, Inc.）：当サイトのページの配信</li>
+      <li><strong>Supabase</strong>（Supabase, Inc.）：アカウント情報・発表データ・アップロードファイルの保存（データベース／ストレージ）とログイン認証。データは東京リージョンのサーバーに保存されます</li>
+    </ul>
+
+    <h3>5. アップロードされた資料について</h3>
+    <ul>
+      <li>アップロードされた資料ファイルは、公開設定のストレージに保存されます。<strong>ファイルのURLを知っている人は、誰でも閲覧・ダウンロードができます</strong>。参加者は、発表資料をダウンロードして学習などに利用できます</li>
+      <li>そのため、個人情報や機密情報を含む資料はアップロードしないでください</li>
+      <li>アップロードされた資料の著作権は、各発表者に帰属します</li>
+    </ul>
+
+    <h3>6. パスワード等の取り扱い</h3>
+    <ul>
+      <li>パスワードは、認証基盤（Supabase Auth）によって<strong>ハッシュ化（元に戻せない形に変換）して保存</strong>されます。管理者であっても、利用者のパスワードそのものを見ることはできません</li>
+      <li>ログインIDは当サイト上に公開されません（公開されるのは表示名のみです）</li>
+      <li>パスキーを登録した場合、保存されるのは公開鍵のみです。秘密鍵は利用者の端末から外に出ることはありません</li>
+      <li>参加者アカウントはメールアドレスを使わない方式のため、パスワードを忘れた場合のメールによる再設定はできません。お困りの場合は管理者へご連絡ください（パスキーの登録をおすすめしています）</li>
+      <li>パスワードは他のサービスと使い回さず、推測されにくいものを設定してください</li>
+    </ul>
+
+    <h3>7. 登録情報の確認・変更・削除</h3>
+    <ul>
+      <li>表示名・Discord ID・アイコン画像は、ログイン後の「プロフィール設定」からいつでも変更できます</li>
+      <li>自分の発表は、開催回と発表の画面からいつでも編集・削除できます</li>
+      <li>退会すると、プロフィール・発表・参加記録・アップロードしたファイルは削除されます</li>
+      <li>登録情報の訂正や、アカウント自体の完全な削除を希望する場合は、管理者へご連絡ください</li>
+    </ul>
+
+    <h3>8. 安全管理</h3>
+    <p>当サイトでは、データベース側の権限設定により、利用者が編集できるのは自分のデータのみに制限しています。また、通信はすべて HTTPS で暗号化されています。</p>
+
+    <h3>9. 免責事項</h3>
+    <p>当サイトからリンク等で移動した外部サイトで提供される情報・サービスについて、当サイトは責任を負いません。また、当サイトの掲載内容については正確な情報の提供に努めますが、その正確性・安全性を保証するものではありません。当サイトの利用により生じた損害等について、一切の責任を負いかねますのでご了承ください。</p>
+
+    <h3>10. 本ポリシーの変更</h3>
+    <p>本ポリシーの内容は、必要に応じて変更することがあります。変更後の内容は、このページに掲載した時点から効力を持つものとします。</p>
+
+    <h3>11. お問い合わせ</h3>
+    <p>本ポリシーや登録情報の取り扱いに関するお問い合わせは、Discord「うさねこサーバー」内の管理者までご連絡ください。</p>
+
+    <p class="muted">制定日：2026年12月9日</p>
+  </div>
+</main>
+
+<footer>
+  <p class="muted">うさねこLT — ログインすると発表の登録と参加表明ができます <span class="footer-link-unit">／ <a class="file-link" href="index.html">参加者用ページへ戻る</a></span></p>
+  <p class="copyright">© 2026 <a class="file-link" href="https://github.com/WisteriaPleaseMoney" target="_blank" rel="noopener">WisteriaPleaseMoney</a> ／ 掲載されているスライド等の著作権は各発表者に帰属します</p>
+</footer>
+
+<script src="theme.js?v=20261209-2"></script>
+</body>
+</html>
