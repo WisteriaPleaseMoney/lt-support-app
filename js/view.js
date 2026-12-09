@@ -264,6 +264,7 @@ function renderRanking() {
   attendancesCache.forEach((a) => attCount[a.user_id] = (attCount[a.user_id] || 0) + 1);
   talksCache.forEach((t) => talkCount[t.user_id] = (talkCount[t.user_id] || 0) + 1);
   const base = profilesCache
+    .filter((p) => p.show_in_ranking !== false) // ランキング表示オフの人は除外（未設定は表示）
     .map((p) => ({ ...p, att: attCount[p.id] || 0, talk: talkCount[p.id] || 0 }));
   const nameCell = (m, rank, count) =>
     `<td><span class="rank-badge">${count > 0 && rank <= 2 ? crownHtml(rank, count) : '<span class="crown-spacer"></span>'}<span class="rank-num">${rank + 1}</span></span>${avatarHtml(m, m.display_name)}${esc(m.display_name)}${m.discord_id ? `<span class="discord-id">Discord: ${esc(m.discord_id)}</span>` : ""}</td>`;
@@ -682,6 +683,7 @@ document.getElementById("viewer-profile-btn").addEventListener("click", () => {
   document.getElementById("v-profile-icon-preview").innerHTML = myProfile?.icon_path
     ? `${avatarHtml(myProfile, myProfile.display_name)} 現在のアイコン`
     : "";
+  document.getElementById("v-profile-ranking").checked = myProfile?.show_in_ranking !== false;
   document.getElementById("v-profile-saved").classList.add("hidden");
   document.getElementById("v-profile-error").textContent = "";
   document.getElementById("auth-panel").classList.add("hidden");
@@ -715,10 +717,18 @@ document.getElementById("v-profile-form").addEventListener("submit", async (e) =
     iconPath = newPath;
   }
 
-  const row = { id: session.user.id, display_name: displayName, discord_id: discordId, icon_path: iconPath };
+  const row = { id: session.user.id, display_name: displayName, discord_id: discordId, icon_path: iconPath, show_in_ranking: document.getElementById("v-profile-ranking").checked };
   // 既存行の有無を手元のキャッシュで判断すると、新規登録直後の競合で重複キーエラーになるため upsert にする
-  const { error } = await db.from("profiles").upsert(row);
+  let { error } = await db.from("profiles").upsert(row);
+  let rankingPending = false;
+  if (error && /show_in_ranking/.test(error.message || "")) {
+    // 移行用SQL（migration-ranking-visibility.sql）未実行の間は、ランキング設定なしで保存する
+    const { show_in_ranking: _drop, ...rest } = row;
+    ({ error } = await db.from("profiles").upsert(rest));
+    rankingPending = !error;
+  }
   if (error) { errBox.textContent = "保存に失敗しました: " + error.message; return; }
+  if (rankingPending) errBox.textContent = "保存しました。ランキング表示の設定は、移行用SQLの実行後に反映されます。";
   if (oldIconPath) await db.storage.from(AVATARS_BUCKET).remove([oldIconPath]);
 
   myProfile = { ...(myProfile || {}), ...row };
