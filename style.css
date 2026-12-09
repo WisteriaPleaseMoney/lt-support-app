@@ -642,6 +642,35 @@ a.file-link { color: var(--md-sys-color-primary); }
 /* 管理画面の参加者表：回数と操作の列幅を固定して列の間延びを防ぐ */
 #member-table th:nth-child(3), #member-table th:nth-child(4) { width: 90px; }
 #member-table th:nth-child(5) { width: 170px; }
+
+/* ---------- 「LTってなに？」ページ ---------- */
+.chip {
+  display: inline-block; padding: 6px 12px; margin: 0 6px 6px 0;
+  border-radius: 999px; font-size: 0.9rem;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.fig { display: block; width: 100%; max-width: 480px; margin: 8px auto; }
+.fig-label { fill: var(--md-sys-color-on-surface); font-size: 12px; }
+.fig-min { fill: var(--md-sys-color-on-surface-variant); font-size: 12px; font-weight: 700; }
+.fig-bar1 { fill: var(--md-sys-color-secondary-container); }
+.fig-bar2 { fill: var(--md-sys-color-tertiary-container); }
+.fig-bar-lt { fill: var(--md-sys-color-primary); }
+.fig-box { fill: var(--md-sys-color-primary-container); }
+.fig-box-text { fill: var(--md-sys-color-on-primary-container); font-size: 13px; font-weight: 500; }
+.fig-arrow { stroke: var(--md-sys-color-outline); stroke-width: 2; }
+.fig-arrowhead { fill: var(--md-sys-color-outline); }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 8px 0; }
+.steps li { counter-increment: step; display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; }
+.steps li::before {
+  content: counter(step); flex: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+}
+.faq dt { font-weight: 700; margin-top: 14px; }
+.faq dd { margin: 4px 0 0; }
 .inline-check { display: flex; gap: 6px; align-items: center; }
 .discord-id {
   display: block; margin-left: 84px;

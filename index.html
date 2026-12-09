@@ -100,6 +100,7 @@
 <nav class="tabs">
   <button data-vtab="events" class="tab active"><span class="material-symbols-rounded">event</span>開催回と発表</button>
   <button data-vtab="ranking" class="tab"><span class="material-symbols-rounded">leaderboard</span>ランキング</button>
+  <button data-vtab="about" class="tab"><span class="material-symbols-rounded">lightbulb</span>LTってなに？</button>
 </nav>
 
 <main>
@@ -133,6 +134,79 @@
         </thead>
         <tbody></tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- LTってなに？ -->
+  <section id="vtab-about" class="tab-panel hidden">
+    <div class="card">
+      <h2><span class="material-symbols-rounded">lightbulb</span> LT（ライトニングトーク）ってなに？</h2>
+      <p>LTは「ライトニングトーク」の略で、<strong>1人5分程度の短い発表</strong>のことです。「ライトニング（雷）」の名前のとおり、短い時間でビシッと話すのが特徴です。勉強会やコミュニティでよく行われる形式で、このサーバーでも定期的に開催しています。</p>
+      <p>
+        <span class="chip">約5分で話す</span><span class="chip">テーマは自由</span><span class="chip">スライドなしでもOK</span><span class="chip">聞くだけ参加もOK</span>
+      </p>
+      <h3>5分ってどれくらい？</h3>
+      <svg class="fig" viewBox="0 0 360 118" role="img" aria-label="時間の長さの比較図">
+        <text class="fig-label" x="0" y="17">カップ麺が</text>
+        <text class="fig-label" x="0" y="33">できるまで</text>
+        <rect class="fig-bar1" x="92" y="4" width="108" height="26" rx="6"></rect>
+        <text class="fig-min" x="208" y="22">3分</text>
+        <text class="fig-label" x="0" y="57">曲1曲の長さ</text>
+        <rect class="fig-bar2" x="92" y="44" width="144" height="26" rx="6"></rect>
+        <text class="fig-min" x="244" y="62">4分</text>
+        <text class="fig-label" x="0" y="97">LTの発表時間</text>
+        <rect class="fig-bar-lt" x="92" y="84" width="180" height="26" rx="6"></rect>
+        <text class="fig-min" x="280" y="102">5分</text>
+      </svg>
+      <p class="muted">あっという間の長さです。「そんなに話すことない」と思っても、好きなことを話し始めると意外と足りないくらいです。</p>
+      <h3>発表の流れ</h3>
+      <svg class="fig fig-flow" viewBox="0 0 360 238" role="img" aria-label="発表の流れの図">
+        <rect class="fig-box" x="30" y="0" width="300" height="42" rx="12"></rect>
+        <text class="fig-box-text" x="180" y="26" text-anchor="middle">1. テーマを決める（何でもOK）</text>
+        <path class="fig-arrow" d="M180 44 L180 58" marker-end="url(#fig-arrowhead)"></path>
+        <rect class="fig-box" x="30" y="62" width="300" height="42" rx="12"></rect>
+        <text class="fig-box-text" x="180" y="88" text-anchor="middle">2. 話す内容を用意する（スライドは任意）</text>
+        <path class="fig-arrow" d="M180 106 L180 120" marker-end="url(#fig-arrowhead)"></path>
+        <rect class="fig-box" x="30" y="124" width="300" height="42" rx="12"></rect>
+        <text class="fig-box-text" x="180" y="150" text-anchor="middle">3. 当日、5分で発表する</text>
+        <path class="fig-arrow" d="M180 168 L180 182" marker-end="url(#fig-arrowhead)"></path>
+        <rect class="fig-box" x="30" y="186" width="300" height="42" rx="12"></rect>
+        <text class="fig-box-text" x="180" y="212" text-anchor="middle">4. 質問・感想をもらっておしまい</text>
+        <defs>
+          <marker id="fig-arrowhead" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 Z"></path>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2><span class="material-symbols-rounded">language</span> このサイトの使い方</h2>
+      <p>「うさねこLT」は、うさねこサーバーで実施するLT会の開催回と発表内容を記録するサイトです。過去の発表もここで確認できます。</p>
+      <ul>
+        <li><strong>開催回と発表を見る</strong>：「開催回と発表」タブで、これからの開催回と過去の発表一覧が見られます（ログイン不要）</li>
+        <li><strong>参加表明</strong>：ログインすると、各開催回に「参加する」ボタンを押せます</li>
+        <li><strong>発表の登録</strong>：発表したい人は「発表を登録する」からタイトル（＋あればスライド）を登録します。登録すると自動で参加扱いになります</li>
+        <li><strong>ランキング</strong>：「ランキング」タブで、みんなの参加回数・発表回数が見られます</li>
+      </ul>
+      <h3>はじめての手順</h3>
+      <ol class="steps">
+        <li><span>右上の「新規登録」からアカウントを作ります（ログインIDとパスワードを決めるだけ）</span></li>
+        <li><span>「ログイン」からログインします</span></li>
+        <li><span>「開催回と発表」タブで、参加したい開催回の「参加する」を押します。発表する人は「発表を登録する」からタイトルも登録してください</span></li>
+        <li><span>当日はDiscordの通話で発表します。聞くだけの人はそのまま参加でOKです</span></li>
+      </ol>
+      <h3>よくある質問</h3>
+      <dl class="faq">
+        <dt>スライドは作らないとダメですか？</dt>
+        <dd>なくても大丈夫です。口頭だけの発表も歓迎です。</dd>
+        <dt>話すのが苦手なのですが…</dt>
+        <dd>聞くだけの参加も歓迎です。まずは「参加する」だけ押してみてください。</dd>
+        <dt>テーマは何でもいいのですか？</dt>
+        <dd>IT、化学、楽器、動物、ゲームなど何でもOKです。開催回ごとのテーマ欄も確認してみてください。</dd>
+        <dt>発表を取りやめたいときは？</dt>
+        <dd>自分の発表の「削除」から消せます。発表を消すと参加登録も一緒に解除されます。</dd>
+      </dl>
     </div>
   </section>
 </main>

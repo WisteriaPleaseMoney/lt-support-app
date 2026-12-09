@@ -245,7 +245,7 @@ document.querySelectorAll("[data-vtab]").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("[data-vtab]").forEach((b) =>
       b.classList.toggle("active", b === btn));
-    ["events", "ranking"].forEach((t) => {
+    ["events", "ranking", "about"].forEach((t) => {
       document.getElementById("vtab-" + t).classList.toggle("hidden", t !== btn.dataset.vtab);
     });
   });

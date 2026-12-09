@@ -24,6 +24,14 @@ test.describe("参加者用ページ", () => {
     await expect(page.locator("#vtab-ranking")).toBeHidden();
   });
 
+  test("タブで「LTってなに？」に切り替えられる", async ({ page }) => {
+    await page.goto("/index.html");
+    await page.getByRole("button", { name: /LTってなに/ }).click();
+    await expect(page.locator("#vtab-about")).toBeVisible();
+    await expect(page.locator("#vtab-about")).toContainText("ライトニングトーク");
+    await expect(page.locator("#vtab-events")).toBeHidden();
+  });
+
   test("検索欄に入力できる", async ({ page }) => {
     await page.goto("/index.html");
     const search = page.locator("#view-search");
