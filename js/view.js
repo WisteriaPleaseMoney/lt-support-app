@@ -88,6 +88,15 @@ function validateIconFile(file) {
   return null;
 }
 
+// サーバー側のパスワード要件（Supabase Auth の設定）と揃えたチェック。
+// 要件：10文字以上＋英小文字・英大文字・数字をそれぞれ1文字以上。
+const PASSWORD_RULE_MESSAGE = "パスワードは10文字以上で、英大文字・英小文字・数字をそれぞれ1文字以上含めてください。";
+function validatePassword(pw) {
+  if (pw.length < 10) return PASSWORD_RULE_MESSAGE;
+  if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) return PASSWORD_RULE_MESSAGE;
+  return null;
+}
+
 function iconUrl(iconPath) {
   if (!iconPath) return null;
   return db.storage.from(AVATARS_BUCKET).getPublicUrl(iconPath).data.publicUrl;
@@ -553,8 +562,9 @@ document.getElementById("v-signup-form").addEventListener("submit", async (e) =>
     errBox.textContent = "ログインIDは半角英数字・_・-で3〜20文字にしてください。";
     return;
   }
-  if (password.length < 10) {
-    errBox.textContent = "パスワードは10文字以上にしてください。";
+  const pwErr = validatePassword(password);
+  if (pwErr) {
+    errBox.textContent = pwErr;
     return;
   }
   if (!displayName) {

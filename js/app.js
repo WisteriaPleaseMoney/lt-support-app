@@ -525,6 +525,15 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
   await db.auth.signOut();
 });
 
+// サーバー側のパスワード要件（Supabase Auth の設定）と揃えたチェック。
+// 要件：10文字以上＋英小文字・英大文字・数字をそれぞれ1文字以上。
+const PASSWORD_RULE_MESSAGE = "パスワードは10文字以上で、英大文字・英小文字・数字をそれぞれ1文字以上含めてください。";
+function validatePassword(pw) {
+  if (pw.length < 10) return PASSWORD_RULE_MESSAGE;
+  if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) return PASSWORD_RULE_MESSAGE;
+  return null;
+}
+
 // ---------- パスワード変更（ログイン中） ----------
 document.getElementById("pw-change-btn").addEventListener("click", () => {
   document.getElementById("pw-change-panel").classList.toggle("hidden");
@@ -538,8 +547,9 @@ document.getElementById("pw-change-form").addEventListener("submit", async (e) =
   const doneBox = document.getElementById("pw-change-done");
   errBox.textContent = "";
   doneBox.classList.add("hidden");
-  if (newPw.length < 10) {
-    errBox.textContent = "パスワードは10文字以上にしてください。";
+  const pwErr = validatePassword(newPw);
+  if (pwErr) {
+    errBox.textContent = pwErr;
     return;
   }
   const { error } = await db.auth.updateUser({ password: newPw });
