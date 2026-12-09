@@ -549,3 +549,30 @@ a.file-link { color: var(--md-sys-color-primary); }
   margin-top: 20px;
   padding-top: 4px;
 }
+
+/* ---------- 参加者アカウント（アバター・参加表明・発表フォーム） ---------- */
+.avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  object-fit: cover; vertical-align: -7px; margin-right: 6px;
+}
+.avatar-initial {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: 13px; font-weight: 700;
+  vertical-align: -7px; margin-right: 6px;
+}
+#viewer-user-chip { display: inline-flex; align-items: center; }
+.event-actions {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; margin-top: 10px;
+}
+.attend-btn.active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.attend-btn:disabled { opacity: 0.75; cursor: default; }
+.talk-actions { margin-left: 8px; white-space: nowrap; }
+.talk-create-form, .talk-edit-form { margin-top: 10px; }
+.inline-check { display: flex; gap: 6px; align-items: center; }

@@ -8,7 +8,7 @@ if (!url || !key || url.includes("YOUR_") || key.includes("YOUR_")) {
   process.exit(1);
 }
 
-const tables = ["members", "events", "talks", "attendances"];
+const tables = ["profiles", "events", "talks", "attendances"];
 let failed = false;
 for (const t of tables) {
   const res = await fetch(`${url}/rest/v1/${t}?select=*&limit=1`, {

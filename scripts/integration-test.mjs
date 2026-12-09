@@ -4,17 +4,22 @@
 // 実際の Supabase に対して REST API 経由で検証する。
 //
 // 検証観点：
-//   A. anon（未ログイン）で4テーブルが読み取れる（参加者用ページの前提）
-//   B. anon では書き込みが拒否される（認証式の要）
+//   A. anon（未ログイン）で4テーブルが読み取れる（閲覧の前提）
+//   B. anon では書き込みが拒否される
 //   C. anon では Storage へアップロードできない
-//   D. テスト用管理者でログインできる（TEST_EMAIL / TEST_PASSWORD がある場合のみ）
-//   E. ログイン後に メンバー登録→開催回作成→編集→発表登録→参加記録→
-//      参照（join）→開催回削除（cascade確認）までの一連の流れが成立する
-//   F. ログイン後に Storage へアップロード→削除ができる
+//   D. テスト用管理者でログインでき、管理者プロフィールがある
+//   E. 管理者フロー：開催回作成→編集→削除（cascade確認）、
+//      Storage へ自分のフォルダ配下にアップロード→削除
+//   G. 参加者フロー：ログインIDで新規登録→プロフィール作成→
+//      開催回作成は拒否される／自分の発表は登録できる／
+//      他人の名前での発表登録は拒否される／参加表明の登録・取消／
+//      Storage は自分のフォルダ配下だけ書ける
 //
 // 接続情報は config.js から読む。環境変数 SUPABASE_URL /
 // SUPABASE_ANON_KEY があればそちらを優先する。
 // テストデータは接頭辞 "__ci_test__" を付け、終了時に必ず削除する。
+// 参加者テストで作った Auth ユーザーは API からは削除できないため、
+// プロフィール（＝公開情報と発表・参加記録）を削除して残さない。
 // ============================================================
 
 import { readFileSync } from "node:fs";
@@ -32,6 +37,7 @@ if (!url || !key || url.includes("YOUR_") || key.includes("YOUR_") || url.includ
 }
 
 const PREFIX = "__ci_test__";
+const ID_DOMAIN = "id.ltsupport.local";
 let failures = 0;
 function check(name, cond, detail = "") {
   if (cond) console.log(`OK   ${name}`);
@@ -56,60 +62,62 @@ async function api(path, { token = key, method = "GET", body, headers = {} } = {
   return { status: res.status, json, text };
 }
 
+async function storage(path, { token, method = "POST", body = "dummy" } = {}) {
+  return fetch(`${url}/storage/v1/object/slides/${path}`, {
+    method,
+    headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "text/plain" },
+    body: method === "POST" ? body : undefined,
+  });
+}
+
 // ---------- A: anon 読み取り ----------
-for (const t of ["members", "events", "talks", "attendances"]) {
+for (const t of ["profiles", "events", "talks", "attendances"]) {
   const r = await api(`/rest/v1/${t}?select=*&limit=1`);
   check(`A anon read ${t}`, r.status === 200, `status=${r.status} ${r.text.slice(0, 120)}`);
 }
 
 // ---------- B: anon 書き込み拒否 ----------
 {
-  const r = await api("/rest/v1/members", {
+  const r = await api("/rest/v1/events", {
     method: "POST",
-    body: { name: `${PREFIX}intruder` },
+    body: { title: `${PREFIX}intruder`, event_date: "2030-01-01" },
   });
   check("B anon insert denied", r.status === 401 || r.status === 403, `status=${r.status}`);
 }
 
 // ---------- C: anon Storage アップロード拒否 ----------
 {
-  const res = await fetch(`${url}/storage/v1/object/slides/${PREFIX}probe.txt`, {
-    method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "text/plain" },
-    body: "probe",
-  });
+  const res = await storage(`${PREFIX}probe.txt`, { token: key });
   check("C anon storage upload denied", res.status !== 200, `status=${res.status}`);
-  // 万一作られていたら掃除（失敗しても無視）
-  await fetch(`${url}/storage/v1/object/slides/${PREFIX}probe.txt`, {
-    method: "DELETE",
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  }).catch(() => {});
+  await storage(`${PREFIX}probe.txt`, { token: key, method: "DELETE" }).catch(() => {});
 }
 
-// ---------- D/E/F: 管理者フロー ----------
+// ---------- D/E/G: 管理者＋参加者フロー ----------
 const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
 if (!email || !password) {
-  console.log("SKIP D/E/F: TEST_EMAIL / TEST_PASSWORD が未設定のため管理者フローは未実施");
+  console.log("SKIP D/E/G: TEST_EMAIL / TEST_PASSWORD が未設定のため未実施");
 } else {
   const login = await api("/auth/v1/token?grant_type=password", {
     method: "POST",
     body: { email, password },
   });
   const token = login.json?.access_token;
+  const adminId = login.json?.user?.id;
   check("D admin login", login.status === 200 && !!token, `status=${login.status}`);
 
   if (token) {
-    let memberId = null, eventId = null;
-    try {
-      // メンバー登録
-      const m = await api("/rest/v1/members", {
-        token, method: "POST", body: { name: `${PREFIX}member` },
-      });
-      check("E create member", m.status === 201 && m.json?.[0]?.id, `status=${m.status}`);
-      memberId = m.json?.[0]?.id;
+    // 管理者プロフィール（移行SQLで作成されている前提）
+    const prof = await api(`/rest/v1/profiles?id=eq.${adminId}&select=*`, { token });
+    check("D admin profile is_admin",
+      prof.status === 200 && prof.json?.[0]?.is_admin === true,
+      `status=${prof.status} ${JSON.stringify(prof.json).slice(0, 120)}`);
 
-      // 開催回作成
+    let eventId = null;
+    let pToken = null, pId = null;
+    const pLoginId = `${PREFIX.replaceAll("_", "")}${Date.now().toString(36)}`.slice(0, 20);
+    try {
+      // 開催回作成（管理者）
       const e = await api("/rest/v1/events", {
         token, method: "POST",
         body: { title: `${PREFIX}event`, event_date: "2030-01-01", memo: "integration test" },
@@ -124,39 +132,97 @@ if (!email || !password) {
       check("E update event", upd.status === 200 && upd.json?.[0]?.title === `${PREFIX}event-edited`,
         `status=${upd.status}`);
 
-      // 発表登録
-      const t = await api("/rest/v1/talks", {
-        token, method: "POST",
-        body: { event_id: eventId, member_id: memberId, theme: `${PREFIX}theme` },
-      });
-      check("E create talk", t.status === 201, `status=${t.status}`);
-
-      // 参加記録
-      const a = await api("/rest/v1/attendances", {
-        token, method: "POST", body: { event_id: eventId, member_id: memberId },
-      });
-      check("E create attendance", a.status === 201, `status=${a.status}`);
-
-      // join 参照（詳細画面・参加者ページの読み方）
-      const j = await api(
-        `/rest/v1/talks?select=theme,members(name),events(title)&event_id=eq.${eventId}`, { token });
-      check("E join read talks",
-        j.status === 200 && j.json?.[0]?.members?.name === `${PREFIX}member` &&
-        j.json?.[0]?.events?.title === `${PREFIX}event-edited`,
-        `status=${j.status} ${JSON.stringify(j.json).slice(0, 160)}`);
-
-      // F: Storage アップロード→削除
-      const up = await fetch(`${url}/storage/v1/object/slides/${eventId}/${PREFIX}slide.txt`, {
+      // ---------- G: 参加者フロー ----------
+      const signup = await api("/auth/v1/signup", {
         method: "POST",
-        headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "text/plain" },
-        body: "dummy slide",
+        body: { email: `${pLoginId}@${ID_DOMAIN}`, password: "ci-test-password-1" },
       });
-      check("F admin storage upload", up.status === 200, `status=${up.status}`);
-      const del = await fetch(`${url}/storage/v1/object/slides/${eventId}/${PREFIX}slide.txt`, {
-        method: "DELETE",
-        headers: { apikey: key, Authorization: `Bearer ${token}` },
-      });
-      check("F admin storage delete", del.status === 200, `status=${del.status}`);
+      pToken = signup.json?.access_token;
+      pId = signup.json?.user?.id;
+      check("G participant signup (login ID)", signup.status === 200 && !!pToken,
+        `status=${signup.status} ${signup.text.slice(0, 160)}`);
+
+      if (pToken) {
+        // プロフィール作成
+        const pp = await api("/rest/v1/profiles", {
+          token: pToken, method: "POST",
+          body: { id: pId, display_name: `${PREFIX}participant` },
+        });
+        check("G create own profile", pp.status === 201, `status=${pp.status} ${pp.text.slice(0, 120)}`);
+
+        // 管理者への自己昇格ができないこと
+        const esc1 = await api(`/rest/v1/profiles?id=eq.${pId}`, {
+          token: pToken, method: "PATCH", body: { is_admin: true },
+        });
+        const after = await api(`/rest/v1/profiles?id=eq.${pId}&select=is_admin`, { token: pToken });
+        check("G cannot self-promote to admin",
+          !(esc1.status === 200 && after.json?.[0]?.is_admin === true),
+          `patch=${esc1.status} is_admin=${after.json?.[0]?.is_admin}`);
+
+        // 開催回は作れない（管理者のみ）
+        const pe = await api("/rest/v1/events", {
+          token: pToken, method: "POST",
+          body: { title: `${PREFIX}p-event`, event_date: "2030-01-02" },
+        });
+        check("G participant cannot create event", pe.status === 401 || pe.status === 403,
+          `status=${pe.status}`);
+        if (pe.status === 201 && pe.json?.[0]?.id) {
+          await api(`/rest/v1/events?id=eq.${pe.json[0].id}`, { token, method: "DELETE" });
+        }
+
+        // 自分の発表は登録できる
+        const tk = await api("/rest/v1/talks", {
+          token: pToken, method: "POST",
+          body: { event_id: eventId, user_id: pId, theme: `${PREFIX}theme` },
+        });
+        check("G create own talk", tk.status === 201, `status=${tk.status} ${tk.text.slice(0, 120)}`);
+
+        // 他人の名前では登録できない
+        const tk2 = await api("/rest/v1/talks", {
+          token: pToken, method: "POST",
+          body: { event_id: eventId, user_id: adminId, theme: `${PREFIX}fake` },
+        });
+        check("G cannot create talk for others", tk2.status === 401 || tk2.status === 403,
+          `status=${tk2.status}`);
+        if (tk2.status === 201) {
+          await api(`/rest/v1/talks?user_id=eq.${adminId}&theme=eq.${PREFIX}fake`, { token, method: "DELETE" });
+        }
+
+        // 参加表明の登録→取消
+        const at = await api("/rest/v1/attendances", {
+          token: pToken, method: "POST", body: { event_id: eventId, user_id: pId },
+        });
+        check("G create own attendance", at.status === 201, `status=${at.status}`);
+        const atDel = await api(`/rest/v1/attendances?event_id=eq.${eventId}&user_id=eq.${pId}`, {
+          token: pToken, method: "DELETE",
+        });
+        check("G delete own attendance", atDel.status === 200, `status=${atDel.status}`);
+
+        // Storage：自分のフォルダは可、他人のフォルダは不可
+        const upOwn = await storage(`${pId}/${eventId}/${PREFIX}slide.txt`, { token: pToken });
+        check("G storage upload own folder", upOwn.status === 200, `status=${upOwn.status}`);
+        const upOther = await storage(`${adminId}/${eventId}/${PREFIX}slide.txt`, { token: pToken });
+        check("G storage upload others folder denied", upOther.status !== 200, `status=${upOther.status}`);
+        await storage(`${pId}/${eventId}/${PREFIX}slide.txt`, { token: pToken, method: "DELETE" }).catch(() => {});
+        if (upOther.status === 200) {
+          await storage(`${adminId}/${eventId}/${PREFIX}slide.txt`, { token, method: "DELETE" }).catch(() => {});
+        }
+
+        // join 参照（参加者ページの読み方）
+        const j = await api(
+          `/rest/v1/talks?select=theme,profiles(display_name),events(title)&event_id=eq.${eventId}`,
+          { token: pToken });
+        check("G join read talks",
+          j.status === 200 && j.json?.[0]?.profiles?.display_name === `${PREFIX}participant` &&
+          j.json?.[0]?.events?.title === `${PREFIX}event-edited`,
+          `status=${j.status} ${JSON.stringify(j.json).slice(0, 160)}`);
+      }
+
+      // ---------- E: 管理者 Storage ----------
+      const up = await storage(`${adminId}/${eventId}/${PREFIX}slide.txt`, { token });
+      check("E admin storage upload", up.status === 200, `status=${up.status}`);
+      const del = await storage(`${adminId}/${eventId}/${PREFIX}slide.txt`, { token, method: "DELETE" });
+      check("E admin storage delete", del.status === 200, `status=${del.status}`);
 
       // 開催回削除 → 発表・参加記録が cascade で消えること
       const de = await api(`/rest/v1/events?id=eq.${eventId}`, { token, method: "DELETE" });
@@ -166,9 +232,11 @@ if (!email || !password) {
         `remaining=${JSON.stringify(left.json)}`);
       eventId = null;
     } finally {
-      // 後片付け（途中で失敗してもテストデータを残さない）
       if (eventId) await api(`/rest/v1/events?id=eq.${eventId}`, { token, method: "DELETE" });
-      if (memberId) await api(`/rest/v1/members?id=eq.${memberId}`, { token, method: "DELETE" });
+      // 参加者プロフィールを削除（発表・参加記録も cascade で消える）
+      if (pToken && pId) {
+        await api(`/rest/v1/profiles?id=eq.${pId}`, { token: pToken, method: "DELETE" });
+      }
     }
   }
 }
