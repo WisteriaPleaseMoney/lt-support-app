@@ -232,7 +232,7 @@ async function loadDetailTalks(eventId) {
       const url = fileUrl(t.file_path);
       fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
-    li.innerHTML = `<span>${avatarHtml(t.profiles, t.profiles?.display_name)}<strong>${esc(t.profiles?.display_name || "?")}</strong>：${esc(t.title)}${fileHtml}</span>`;
+    li.innerHTML = `<span><strong>${esc(t.title)}</strong>${fileHtml} <span class="muted">${avatarHtml(t.profiles, t.profiles?.display_name)}${esc(t.profiles?.display_name || "?")}</span></span>`;
     const del = document.createElement("button");
     del.className = "danger";
     del.textContent = "削除";
