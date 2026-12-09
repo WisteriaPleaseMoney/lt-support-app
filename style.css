@@ -248,6 +248,11 @@ footer p { margin: 4px 0; }
   outline: 2px solid var(--md-sys-color-primary);
   outline-offset: 2px;
 }
+/* タブは外側の輪郭だと大きな箱に見えるので、内側のリングにする */
+.tab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
 
 /* ---------- Card（Filled card：トーナルで階層を表現） ---------- */
 .card {
@@ -527,7 +532,10 @@ a.file-link { color: var(--md-sys-color-primary); }
 /* ---------- Responsive / Motion 配慮 ---------- */
 @media (max-width: 600px) {
   header, main { padding-left: 16px; padding-right: 16px; }
-  .tabs { padding: 0 8px; }
+  /* タブは横スクロールで全タブに届くようにする */
+  .tabs { padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; white-space: nowrap; }
   .card { padding: 16px; }
   .theme-toggle { right: 16px; }
   /* 認証バー：メールは1行占有、ボタン類は次行にまとめる */
@@ -621,6 +629,19 @@ a.file-link { color: var(--md-sys-color-primary); }
 .attend-btn:disabled { opacity: 0.75; cursor: default; }
 .talk-actions { margin-left: 8px; white-space: nowrap; }
 .talk-create-form, .talk-edit-form { margin-top: 10px; }
+/* 発表者名とアイコンは分割されずにひとかたまりで改行する */
+.talk-presenter { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.talk-presenter .avatar, .talk-presenter .avatar-initial { vertical-align: middle; margin-right: 2px; }
+/* サブタイトルは文単位で改行し、括弧書きは途中で割らない */
+.subtitle-line { display: block; }
+.nb { white-space: nowrap; }
+/* 横に広い表はカード内で横スクロール */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll table { min-width: 600px; }
+#member-table td:last-child { white-space: nowrap; }
+/* 管理画面の参加者表：回数と操作の列幅を固定して列の間延びを防ぐ */
+#member-table th:nth-child(3), #member-table th:nth-child(4) { width: 90px; }
+#member-table th:nth-child(5) { width: 170px; }
 .inline-check { display: flex; gap: 6px; align-items: center; }
 .discord-id {
   display: block; margin-left: 84px;

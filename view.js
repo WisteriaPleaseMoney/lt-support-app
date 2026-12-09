@@ -129,7 +129,7 @@ function talkRowHtml(t) {
     ? `<span class="talk-actions"><button type="button" class="link-btn" data-action="edit-talk" data-talk="${t.id}"><span class="material-symbols-rounded">edit</span>編集</button>` +
       `<button type="button" class="link-btn" data-action="delete-talk" data-talk="${t.id}"><span class="material-symbols-rounded">delete</span>削除</button></span>`
     : "";
-  return `<li data-talk-id="${t.id}"><span><strong>${esc(t.title)}</strong>${link} <span class="muted">${avatarHtml(p, name)}${esc(name)}</span></span>${actions}</li>`;
+  return `<li data-talk-id="${t.id}"><span><strong>${esc(t.title)}</strong>${link} <span class="muted talk-presenter">${avatarHtml(p, name)}${esc(name)}</span></span>${actions}</li>`;
 }
 
 function renderEvents() {
