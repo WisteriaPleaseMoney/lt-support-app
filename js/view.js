@@ -174,7 +174,7 @@ function eventBadge(ev, now, isNearest) {
   return "";
 }
 
-function buildEventSection(ev, badgeHtml, cls) {
+function buildEventSection(ev, badgeHtml, cls, isPast = false) {
     const section = document.createElement("section");
     if (cls) section.className = cls;
     const evTalks = talksCache.filter((t) => t.event_id === ev.id);
@@ -183,7 +183,13 @@ function buildEventSection(ev, badgeHtml, cls) {
       : evTalks.map(talkRowHtml).join("");
 
     let actionHtml = "";
-    if (session && myProfile) {
+    if (isPast) {
+      // 過去のLTでは参加表明・発表登録は締め切る。自分の発表の編集・削除は各行から引き続き可能。
+      // 参加していた場合は、その記録として「参加済み」だけを静的に表示する。
+      if (session && myProfile && (iAttend(ev.id) || myTalkIn(ev.id))) {
+        actionHtml = `<div class="event-actions"><span class="attend-btn active attend-static"><span class="material-symbols-rounded">check_circle</span>参加済み</span></div>`;
+      }
+    } else if (session && myProfile) {
       const mine = myTalkIn(ev.id);
       let attendBtn;
       if (mine) {
@@ -243,7 +249,7 @@ function renderEvents() {
   if (past.length === 0) {
     pastBox.innerHTML = "<p class='muted'>過去のLTはまだありません</p>";
   } else {
-    for (const ev of past) pastBox.appendChild(buildEventSection(ev, "", ""));
+    for (const ev of past) pastBox.appendChild(buildEventSection(ev, "", "", true));
   }
 }
 
@@ -563,13 +569,17 @@ document.getElementById("v-signup-form").addEventListener("submit", async (e) =>
     errBox.textContent = "登録は受け付けましたが、ログイン状態になりませんでした。管理者にお問い合わせください。";
     return;
   }
-  const { error: pErr } = await db.from("profiles").insert({
+  const { error: pErr } = await db.from("profiles").upsert({
     id: data.session.user.id, display_name: displayName
   });
   if (pErr) {
     errBox.textContent = "プロフィールの作成に失敗しました: " + pErr.message;
     return;
   }
+  // 認証イベント側の取得が作成より先に走ると「プロフィール未設定」のままになるため、ここで即時反映する
+  session = data.session;
+  myProfile = { id: data.session.user.id, display_name: displayName, discord_id: null, icon_path: null, is_admin: false };
+  refreshAuthUI();
   alert("登録が完了しました。次回からパスワードなしで入れるよう、ヘッダーの「パスキーを登録」からの登録がおすすめです。");
   // 以降は onAuthStateChange 側で画面が切り替わる
 });
@@ -706,9 +716,8 @@ document.getElementById("v-profile-form").addEventListener("submit", async (e) =
   }
 
   const row = { id: session.user.id, display_name: displayName, discord_id: discordId, icon_path: iconPath };
-  const { error } = myProfile
-    ? await db.from("profiles").update(row).eq("id", session.user.id)
-    : await db.from("profiles").insert(row);
+  // 既存行の有無を手元のキャッシュで判断すると、新規登録直後の競合で重複キーエラーになるため upsert にする
+  const { error } = await db.from("profiles").upsert(row);
   if (error) { errBox.textContent = "保存に失敗しました: " + error.message; return; }
   if (oldIconPath) await db.storage.from(AVATARS_BUCKET).remove([oldIconPath]);
 

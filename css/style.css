@@ -206,10 +206,19 @@ footer p { margin: 4px 0; }
 .profile-panel-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
 }
 .profile-panel-actions .danger { margin-left: auto; }
+/* 退会ボタンはラベルが長いため、狭い画面では折り返しを許可してはみ出しを防ぐ */
+.profile-panel-actions .danger {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+  text-align: center;
+}
 .my-record {
   display: flex;
   align-items: center;
@@ -748,3 +757,20 @@ a.file-link { color: var(--md-sys-color-primary); }
 
 /* 登録済みなどで無効化されたリンクボタン */
 .link-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* 過去のLTに静的表示する「参加済み」チップ（ボタンではないため、ボタンの基本形も持たせる） */
+.attend-btn.attend-static {
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+/* リスト行内の編集フォームは行幅いっぱいに広げ、はみ出しを防ぐ */
+.list li > form { flex: 1 1 auto; min-width: 0; }
