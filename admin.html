@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  // テーマの初期設定（描画前に適用してちらつきを防ぐ）
+  try {
+    var savedTheme = localStorage.getItem("lt-theme");
+    if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme;
+  } catch (e) {}
+</script>
 <title>LT会サポート</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +22,7 @@
 <body>
 <header>
   <h1><span class="material-symbols-rounded">bolt</span> LT会サポート</h1>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ライト／ダークモードを切り替え" title="ライト／ダークモードを切り替え"><span class="material-symbols-rounded">dark_mode</span></button>
   <p class="subtitle">ライトニングトーク会の運営補助アプリ（管理者用）</p>
   <div id="auth-bar" class="auth-bar hidden">
     <span id="user-email" class="muted"></span>
@@ -162,6 +170,7 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="theme.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
