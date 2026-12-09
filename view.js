@@ -63,6 +63,31 @@ function fileUrl(filePath) {
   return db.storage.from(SLIDES_BUCKET).getPublicUrl(filePath).data.publicUrl;
 }
 
+// ---------- アップロード検証（セキュリティ対策） ----------
+// バケット側の制限（migration-security-20261209.sql）と対応させること。
+const SLIDE_MAX_BYTES = 20 * 1024 * 1024; // スライドは20MBまで
+const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
+const ICON_MAX_BYTES = 5 * 1024 * 1024; // アイコンは5MBまで
+const ICON_EXTS = ["png", "jpg", "jpeg", "gif", "webp"];
+
+function validateSlideFile(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!SLIDE_EXTS.includes(ext)) {
+    return `対応していないファイル形式です（.${ext}）。PDF・PowerPoint・Keynote・画像・テキストのみアップロードできます。`;
+  }
+  if (file.size > SLIDE_MAX_BYTES) return "ファイルサイズが上限（20MB）を超えています。";
+  return null;
+}
+
+function validateIconFile(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!ICON_EXTS.includes(ext) || !file.type.startsWith("image/")) {
+    return "アイコンは画像ファイル（png・jpg・gif・webp）にしてください。";
+  }
+  if (file.size > ICON_MAX_BYTES) return "アイコンのサイズが上限（5MB）を超えています。";
+  return null;
+}
+
 function iconUrl(iconPath) {
   if (!iconPath) return null;
   return db.storage.from(AVATARS_BUCKET).getPublicUrl(iconPath).data.publicUrl;
@@ -122,7 +147,7 @@ function talkRowHtml(t) {
   const p = t.profiles || profileOf(t.user_id);
   const name = p?.display_name || "?";
   const link = t.file_path
-    ? ` <a class="file-link slide-link" href="${fileUrl(t.file_path)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "スライド")}</a>`
+    ? ` <a class="file-link slide-link" href="${esc(fileUrl(t.file_path))}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "スライド")}</a>`
     : "";
   const own = session && t.user_id === session.user.id;
   const actions = own
@@ -353,6 +378,8 @@ document.getElementById("view-events").addEventListener("submit", async (e) => {
     const file = createForm.elements.file.files[0] || null;
     let filePath = null, fileName = null;
     if (file) {
+      const vErr = validateSlideFile(file);
+      if (vErr) return alert(vErr);
       fileName = file.name;
       filePath = `${uid}/${eventId}/${Date.now()}_${file.name}`;
       const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(filePath, file);
@@ -379,6 +406,8 @@ document.getElementById("view-events").addEventListener("submit", async (e) => {
     const updates = { title };
     let oldPath = null;
     if (file) {
+      const vErr = validateSlideFile(file);
+      if (vErr) return alert(vErr);
       const newPath = `${uid}/${t.event_id}/${Date.now()}_${file.name}`;
       const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(newPath, file);
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
@@ -457,8 +486,8 @@ document.getElementById("v-signup-form").addEventListener("submit", async (e) =>
     errBox.textContent = "ログインIDは半角英数字・_・-で3〜20文字にしてください。";
     return;
   }
-  if (password.length < 6) {
-    errBox.textContent = "パスワードは6文字以上にしてください。";
+  if (password.length < 10) {
+    errBox.textContent = "パスワードは10文字以上にしてください。";
     return;
   }
   if (!displayName) {
@@ -553,6 +582,8 @@ document.getElementById("v-profile-form").addEventListener("submit", async (e) =
   let iconPath = myProfile?.icon_path || null;
   let oldIconPath = null;
   if (iconFile) {
+    const iErr = validateIconFile(iconFile);
+    if (iErr) { errBox.textContent = iErr; return; }
     const ext = (iconFile.name.split(".").pop() || "png").toLowerCase();
     const newPath = `${session.user.id}/icon_${Date.now()}.${ext}`;
     const { error: upErr } = await db.storage.from(AVATARS_BUCKET).upload(newPath, iconFile);

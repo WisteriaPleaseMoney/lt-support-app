@@ -63,7 +63,7 @@
       <h2>アカウント新規登録</h2>
       <form id="v-signup-form">
         <label>ログインID（半角英数字・_・-、3〜20文字） <input type="text" id="v-signup-id" autocomplete="username" required></label>
-        <label>パスワード（6文字以上） <input type="password" id="v-signup-password" autocomplete="new-password" required></label>
+        <label>パスワード（10文字以上） <input type="password" id="v-signup-password" autocomplete="new-password" required></label>
         <label>表示名（発表者名として公開されます） <input type="text" id="v-signup-name" required></label>
         <button type="submit"><span class="material-symbols-rounded">person_add</span>登録する</button>
         <p id="v-signup-error" class="login-error"></p>
@@ -216,9 +216,9 @@
   <p class="copyright">© 2026 <a class="file-link" href="https://github.com/WisteriaPleaseMoney" target="_blank" rel="noopener">WisteriaPleaseMoney</a> ／ 掲載されているスライド等の著作権は各発表者に帰属します</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="config.js?v=20261209-2"></script>
 <script src="theme.js?v=20261209-2"></script>
-<script src="view.js?v=20261209-2"></script>
+<script src="view.js?v=20261209-3"></script>
 </body>
 </html>

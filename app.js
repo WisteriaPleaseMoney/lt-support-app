@@ -231,7 +231,7 @@ async function loadDetailTalks(eventId) {
     let fileHtml = "";
     if (t.file_path) {
       const url = fileUrl(t.file_path);
-      fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
+      fileHtml = ` <a class="file-link slide-link" href="${esc(url)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML = `<span><strong>${esc(t.title)}</strong>${fileHtml} <span class="muted">${avatarHtml(t.profiles, t.profiles?.display_name)}${esc(t.profiles?.display_name || "?")}</span></span>`;
     const del = document.createElement("button");
@@ -392,7 +392,7 @@ async function loadHistory() {
     let fileHtml = "";
     if (t.file_path) {
       const url = fileUrl(t.file_path);
-      fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
+      fileHtml = ` <a class="file-link slide-link" href="${esc(url)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML =
       `<span><strong>${esc(t.title)}</strong><br>` +
