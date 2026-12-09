@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=20261209-7">
+<link rel="stylesheet" href="style.css?v=20261209-8">
 </head>
 <body>
 <header>
@@ -80,20 +80,22 @@
 <!-- プロフィール設定 -->
 <section id="profile-panel" class="hidden">
   <div class="card">
-    <h2><span class="material-symbols-rounded">account_circle</span> プロフィール設定</h2>
+    <div class="panel-head">
+      <h2><span class="material-symbols-rounded">account_circle</span> プロフィール設定</h2>
+      <button type="button" id="profile-panel-close" class="link-btn"><span class="material-symbols-rounded">close</span>閉じる</button>
+    </div>
     <form id="v-profile-form">
       <label>表示名 <input type="text" id="v-profile-name" required></label>
       <label>Discord ID（任意） <input type="text" id="v-profile-discord" placeholder="例：yourname"></label>
       <label>アイコン画像（任意） <input type="file" id="v-profile-icon" accept="image/*"></label>
       <div id="v-profile-icon-preview"></div>
-      <button type="submit"><span class="material-symbols-rounded">check</span>保存する</button>
+      <div class="profile-panel-actions">
+        <button type="submit"><span class="material-symbols-rounded">check</span>保存する</button>
+        <button type="button" id="v-delete-account-btn" class="danger"><span class="material-symbols-rounded">person_remove</span>退会する（プロフィールと発表を削除）</button>
+      </div>
       <p id="v-profile-error" class="login-error"></p>
       <p id="v-profile-saved" class="muted hidden">保存しました。</p>
     </form>
-    <div class="profile-panel-actions">
-      <button type="button" id="profile-panel-close" class="link-btn"><span class="material-symbols-rounded">close</span>閉じる</button>
-      <button type="button" id="v-delete-account-btn" class="danger"><span class="material-symbols-rounded">person_remove</span>退会する（プロフィールと発表を削除）</button>
-    </div>
   </div>
 </section>
 

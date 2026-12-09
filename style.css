@@ -193,7 +193,16 @@ footer p { margin: 4px 0; }
 
 .muted { color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
 .hidden { display: none !important; }
-/* プロフィール設定の下部操作：退会は誤操作防止のため右端へ離す */
+/* パネルの見出し行：閉じるは右上に置く */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.panel-head h2 { margin: 0; }
+/* プロフィール設定の下部操作：保存は左下、退会は誤操作防止のため右端へ離す */
 .profile-panel-actions {
   display: flex;
   align-items: center;
