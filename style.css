@@ -56,7 +56,7 @@
 :root { color-scheme: light; }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     /* Color — MD3 baseline dark scheme (seed: #6750A4) */
     --md-sys-color-primary: #d0bcff;
@@ -89,6 +89,41 @@
     --md-sys-color-inverse-on-surface: #322f35;
     --md-sys-color-inverse-primary: #6750a4;
   }
+}
+
+/* テーマ切り替えボタンで明示指定されたダーク */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    /* Color — MD3 baseline dark scheme (seed: #6750A4) */
+    --md-sys-color-primary: #d0bcff;
+    --md-sys-color-on-primary: #381e72;
+    --md-sys-color-primary-container: #4f378b;
+    --md-sys-color-on-primary-container: #eaddff;
+    --md-sys-color-secondary: #ccc2dc;
+    --md-sys-color-on-secondary: #332d41;
+    --md-sys-color-secondary-container: #4a4458;
+    --md-sys-color-on-secondary-container: #e8def8;
+    --md-sys-color-tertiary: #efb8c8;
+    --md-sys-color-on-tertiary: #633b48;
+    --md-sys-color-tertiary-container: #633b48;
+    --md-sys-color-on-tertiary-container: #ffd8e4;
+    --md-sys-color-error: #f2b8b5;
+    --md-sys-color-on-error: #601410;
+    --md-sys-color-error-container: #8c1d18;
+    --md-sys-color-on-error-container: #f9dedc;
+    --md-sys-color-surface: #141218;
+    --md-sys-color-on-surface: #e6e0e9;
+    --md-sys-color-on-surface-variant: #cac4d0;
+    --md-sys-color-surface-container-lowest: #0f0d13;
+    --md-sys-color-surface-container-low: #1d1b20;
+    --md-sys-color-surface-container: #211f26;
+    --md-sys-color-surface-container-high: #2b2930;
+    --md-sys-color-surface-container-highest: #36343b;
+    --md-sys-color-outline: #938f99;
+    --md-sys-color-outline-variant: #49454f;
+    --md-sys-color-inverse-surface: #e6e0e9;
+    --md-sys-color-inverse-on-surface: #322f35;
+    --md-sys-color-inverse-primary: #6750a4;
 }
 
 * { box-sizing: border-box; }
@@ -130,6 +165,7 @@ body {
 
 /* ---------- Top App Bar ---------- */
 header {
+  position: relative;
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   padding: 28px 24px 12px;
@@ -393,6 +429,22 @@ a.file-link { color: var(--md-sys-color-primary); }
 
 #detail-title { font-size: 1.5rem; font-weight: 500; margin: 16px 0 4px; }
 
+
+/* ---------- テーマ切り替え ---------- */
+.theme-toggle {
+  position: absolute; top: 20px; right: 24px;
+  width: 40px; height: 40px; padding: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: none;
+}
+.theme-toggle:hover {
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: none;
+}
+
 /* ---------- 認証 ---------- */
 .auth-bar {
   display: flex; align-items: center; gap: 8px;
@@ -431,6 +483,7 @@ a.file-link { color: var(--md-sys-color-primary); }
   header, main { padding-left: 16px; padding-right: 16px; }
   .tabs { padding: 0 8px; }
   .card { padding: 16px; }
+  .theme-toggle { right: 16px; }
   /* 認証バー：メールは1行占有、ボタン類は次行にまとめる */
   #user-email { flex-basis: 100%; }
   /* テーブル：余白を詰めて名前列を確保する */
