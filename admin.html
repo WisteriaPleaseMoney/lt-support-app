@@ -111,14 +111,23 @@
     </div>
   </section>
 
-  <!-- 参加者一覧（参照のみ） -->
+  <!-- 参加者一覧 -->
   <section id="tab-members" class="tab-panel hidden">
+    <div id="participant-edit-card" class="card hidden">
+      <h2><span class="material-symbols-rounded">edit</span> 参加者情報を編集</h2>
+      <form id="participant-edit-form">
+        <label>表示名 <input type="text" id="pedit-name" required></label>
+        <label>Discord ID <input type="text" id="pedit-discord"></label>
+        <button type="submit"><span class="material-symbols-rounded">check</span>保存する</button>
+        <button type="button" id="pedit-cancel" class="link-btn">キャンセル</button>
+      </form>
+    </div>
     <div class="card">
       <h2>参加者一覧・ランキング</h2>
-      <p class="muted">参加者は参加者用ページから自分でアカウント登録します。ここは参照専用です。</p>
+      <p class="muted">参加者は参加者用ページから自分でアカウント登録します。ここでは表示名・Discord IDの編集と、参加者の削除ができます。削除してもログインアカウント自体は残ります（削除されるのはプロフィールと発表・参加記録・ファイルです）。</p>
       <table id="member-table">
         <thead>
-          <tr><th>名前</th><th>Discord ID</th><th>参加回数</th><th>発表回数</th></tr>
+          <tr><th>名前</th><th>Discord ID</th><th>参加回数</th><th>発表回数</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -129,7 +138,8 @@
   <section id="tab-history" class="tab-panel hidden">
     <div class="card">
       <h2>過去の発表を検索</h2>
-      <input type="search" id="history-search" placeholder="テーマ・発表者名で検索">
+      <input type="search" id="history-search" placeholder="テーマ・発表者名で検索" list="history-user-suggest" autocomplete="off">
+      <datalist id="history-user-suggest"></datalist>
       <ul id="history-list" class="list"></ul>
     </div>
   </section>

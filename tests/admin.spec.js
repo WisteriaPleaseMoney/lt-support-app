@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 // auth.setup.js が用意したログイン状態で開き、
 //   開催回の作成（flatpickrで日付選択）→ 詳細を開く → 編集
-//   → 削除、参加者タブが参照専用であること
+//   → 削除、参加者タブで編集カードが開くこと
 // を画面操作で検証する。
 // テストデータは接頭辞 "__ci_test__" を付け、最後にAPIで掃除する。
 // ログイン状態が用意できなかった場合はすべてスキップする。
@@ -87,12 +87,22 @@ test.describe("管理者用ページ", () => {
     await expect(page.locator("#event-list")).not.toContainText(editedTitle);
   });
 
-  test("参加者タブは参照専用で一覧が表示される", async ({ page }) => {
+  test("参加者タブで一覧と編集・削除ボタンが表示される", async ({ page }) => {
     await page.goto("/admin.html");
     await page.getByRole("button", { name: /参加者/ }).click();
     await expect(page.locator("#member-table")).toBeVisible();
     // 登録フォームは廃止されていること
     await expect(page.locator("#member-name")).toHaveCount(0);
     await expect(page.locator("#member-form")).toHaveCount(0);
+    // 自分（管理者）の行に編集ボタンがあること（削除は実行しない）
+    const ownRow = page.locator("#member-table tbody tr").first();
+    await expect(ownRow.getByRole("button", { name: "編集" })).toBeVisible();
+    await expect(ownRow.getByRole("button", { name: "削除" })).toBeVisible();
+    // 編集カードが開くこと
+    await ownRow.getByRole("button", { name: "編集" }).click();
+    await expect(page.locator("#participant-edit-card")).toBeVisible();
+    await expect(page.locator("#pedit-name")).not.toHaveValue("");
+    await page.locator("#pedit-cancel").click();
+    await expect(page.locator("#participant-edit-card")).toBeHidden();
   });
 });

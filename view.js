@@ -98,6 +98,7 @@ async function loadAll() {
     attendancesCache = at.data;
     renderEvents();
     renderRanking();
+    fillUserSuggest();
     applySearch();
   } catch (e) {
     box.innerHTML = `<p>読み込みに失敗しました: ${esc(e.message)}</p>`;
@@ -177,10 +178,18 @@ function renderRanking() {
     .sort((a, b) => b.talk - a.talk || b.att - a.att || a.display_name.localeCompare(b.display_name));
   tbody.innerHTML = rows.length === 0
     ? "<tr><td colspan='3' class='muted'>メンバーが未登録です</td></tr>"
-    : rows.map((m) => `<tr><td>${avatarHtml(m, m.display_name)}${esc(m.display_name)}</td><td>${m.att}</td><td>${m.talk}</td></tr>`).join("");
+    : rows.map((m) => `<tr><td>${avatarHtml(m, m.display_name)}${esc(m.display_name)}${m.discord_id ? `<span class="discord-id">Discord: ${esc(m.discord_id)}</span>` : ""}</td><td>${m.att}</td><td>${m.talk}</td></tr>`).join("");
 }
 
 // ---------- 検索 ----------
+function fillUserSuggest() {
+  const dl = document.getElementById("view-user-suggest");
+  if (!dl) return;
+  dl.innerHTML = profilesCache
+    .map((p) => `<option value="${esc(p.display_name)}"></option>`)
+    .join("");
+}
+
 function applySearch() {
   const q = document.getElementById("view-search").value.trim().toLowerCase();
   document.querySelectorAll("#view-events li[data-talk-id]").forEach((li) => {

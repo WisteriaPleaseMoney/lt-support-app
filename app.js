@@ -230,7 +230,7 @@ async function loadDetailTalks(eventId) {
 async function loadMembers() {
   if (!db) return;
   const tbody = document.querySelector("#member-table tbody");
-  tbody.innerHTML = "<tr><td colspan='4'>読み込み中…</td></tr>";
+  tbody.innerHTML = "<tr><td colspan='5'>読み込み中…</td></tr>";
   try {
     const profiles = await fetchProfiles();
     const { data: att } = await db.from("attendances").select("user_id");
@@ -246,17 +246,99 @@ async function loadMembers() {
 
     tbody.innerHTML = "";
     if (rows.length === 0) {
-      tbody.innerHTML = "<tr><td colspan='4' class='muted'>参加者が未登録です</td></tr>";
+      tbody.innerHTML = "<tr><td colspan='5' class='muted'>参加者が未登録です</td></tr>";
       return;
     }
     for (const p of rows) {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${avatarHtml(p, p.display_name)}${esc(p.display_name)}</td><td>${esc(p.discord_id || "")}</td><td>${p.att}</td><td>${p.talk}</td>`;
+      const td = document.createElement("td");
+      const editBtn = document.createElement("button");
+      editBtn.className = "link-btn";
+      editBtn.textContent = "編集";
+      editBtn.addEventListener("click", () => openParticipantEdit(p));
+      const delBtn = document.createElement("button");
+      delBtn.className = "danger";
+      delBtn.textContent = "削除";
+      delBtn.addEventListener("click", () => deleteParticipant(p));
+      td.appendChild(editBtn);
+      td.appendChild(delBtn);
+      tr.appendChild(td);
       tbody.appendChild(tr);
     }
   } catch (e) {
-    tbody.innerHTML = `<tr><td colspan='4'>読み込みに失敗しました: ${esc(e.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan='5'>読み込みに失敗しました: ${esc(e.message)}</td></tr>`;
   }
+}
+
+// ---------- 参加者情報の編集・削除（管理者） ----------
+let editingParticipantId = null;
+
+function openParticipantEdit(p) {
+  editingParticipantId = p.id;
+  document.getElementById("pedit-name").value = p.display_name;
+  document.getElementById("pedit-discord").value = p.discord_id || "";
+  const card = document.getElementById("participant-edit-card");
+  card.classList.remove("hidden");
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.getElementById("pedit-cancel").addEventListener("click", () => {
+  editingParticipantId = null;
+  document.getElementById("participant-edit-card").classList.add("hidden");
+});
+
+document.getElementById("participant-edit-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db || !editingParticipantId) return;
+  const displayName = document.getElementById("pedit-name").value.trim();
+  const discordId = document.getElementById("pedit-discord").value.trim() || null;
+  if (!displayName) return alert("表示名を入力してください");
+  const { error } = await db.from("profiles")
+    .update({ display_name: displayName, discord_id: discordId })
+    .eq("id", editingParticipantId);
+  if (error) return alert("保存に失敗しました: " + error.message);
+  editingParticipantId = null;
+  document.getElementById("participant-edit-card").classList.add("hidden");
+  loadMembers();
+  fillUserSuggest();
+});
+
+async function deleteParticipant(p) {
+  if (!db) return;
+  const ok = confirm(
+    `警告：「${p.display_name}」を削除しますか？\n\n` +
+    "その人の発表・参加記録もすべて削除され、スライドファイルとアイコンも削除されます。\n" +
+    "この操作は取り消せません。\n" +
+    "（ログインアカウント自体は残るため、再ログインするとプロフィールの再作成を求められます）"
+  );
+  if (!ok) return;
+  // 発表に紐づくファイルを先に消す（プロフィール削除でレコードは cascade 削除される）
+  const { data: talks } = await db.from("talks").select("file_path").eq("user_id", p.id);
+  const paths = (talks || []).map((t) => t.file_path).filter(Boolean);
+  if (paths.length > 0) await db.storage.from(STORAGE_BUCKET).remove(paths);
+  if (p.icon_path) await db.storage.from(AVATARS_BUCKET).remove([p.icon_path]);
+  const { error } = await db.from("profiles").delete().eq("id", p.id);
+  if (error) return alert("削除に失敗しました: " + error.message);
+  if (editingParticipantId === p.id) {
+    editingParticipantId = null;
+    document.getElementById("participant-edit-card").classList.add("hidden");
+  }
+  loadMembers();
+  fillUserSuggest();
+}
+
+// 検索欄のユーザーサジェスト（過去の発表タブ）
+async function fillUserSuggest() {
+  if (!db) return;
+  const dl = document.getElementById("history-user-suggest");
+  if (!dl) return;
+  try {
+    const profiles = await fetchProfiles();
+    dl.innerHTML = profiles
+      .map((p) => `<option value="${esc(p.display_name)}"></option>`)
+      .join("");
+  } catch { /* サジェストは補助機能なので失敗しても無視 */ }
 }
 
 // ---------- 過去の発表 ----------
@@ -400,11 +482,11 @@ document.getElementById("passkey-register-btn").addEventListener("click", async 
 if (db) {
   db.auth.getSession().then(({ data }) => {
     setAuthUI(data.session);
-    if (data.session) loadEvents();
+    if (data.session) { loadEvents(); fillUserSuggest(); }
   });
   db.auth.onAuthStateChange((_event, session) => {
     const wasHidden = document.getElementById("login-view").classList.contains("hidden") === false;
     setAuthUI(session);
-    if (session && wasHidden) loadEvents();
+    if (session && wasHidden) { loadEvents(); fillUserSuggest(); }
   });
 }

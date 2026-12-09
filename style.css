@@ -576,3 +576,8 @@ a.file-link { color: var(--md-sys-color-primary); }
 .talk-actions { margin-left: 8px; white-space: nowrap; }
 .talk-create-form, .talk-edit-form { margin-top: 10px; }
 .inline-check { display: flex; gap: 6px; align-items: center; }
+.discord-id {
+  display: block; margin-left: 32px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.85em;
+}
