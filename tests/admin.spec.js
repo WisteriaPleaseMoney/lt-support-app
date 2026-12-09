@@ -3,8 +3,8 @@
 // ------------------------------------------------------------
 // auth.setup.js が用意したログイン状態で開き、
 //   開催回の作成（flatpickrで日付選択）→ 詳細を開く → 編集
-//   → 削除、メンバーの登録 → 削除
-// を画面操作だけで一気通貫に検証する。
+//   → 削除、参加者タブが参照専用であること
+// を画面操作で検証する。
 // テストデータは接頭辞 "__ci_test__" を付け、最後にAPIで掃除する。
 // ログイン状態が用意できなかった場合はすべてスキップする。
 // ============================================================
@@ -36,19 +36,11 @@ async function cleanup() {
   const ctx = await request.newContext({
     extraHTTPHeaders: { apikey: key, Authorization: `Bearer ${token}` },
   });
-  for (const table of ["events", "members"]) {
-    const res = await ctx.get(
-      `${url}/rest/v1/${table}?select=id&title=like.${PREFIX}*`
-    ).catch(() => null);
-    // members には title がないので name で引き直す
-    const query = table === "members"
-      ? `${url}/rest/v1/members?select=id&name=like.${PREFIX}*`
-      : `${url}/rest/v1/events?select=id&title=like.${PREFIX}*`;
-    const list = await ctx.get(query).then((r) => r.json()).catch(() => []);
-    for (const row of Array.isArray(list) ? list : []) {
-      await ctx.delete(`${url}/rest/v1/${table}?id=eq.${row.id}`).catch(() => {});
-    }
-    void res;
+  const list = await ctx.get(
+    `${url}/rest/v1/events?select=id&title=like.${PREFIX}*`
+  ).then((r) => r.json()).catch(() => []);
+  for (const row of Array.isArray(list) ? list : []) {
+    await ctx.delete(`${url}/rest/v1/events?id=eq.${row.id}`).catch(() => {});
   }
   await ctx.dispose();
 }
@@ -95,15 +87,12 @@ test.describe("管理者用ページ", () => {
     await expect(page.locator("#event-list")).not.toContainText(editedTitle);
   });
 
-  test("メンバーを登録→削除できる", async ({ page }) => {
-    const name = `${PREFIX}E2Eメンバー`;
+  test("参加者タブは参照専用で一覧が表示される", async ({ page }) => {
     await page.goto("/admin.html");
-    await page.getByRole("button", { name: /メンバー/ }).click();
-    await page.locator("#member-name").fill(name);
-    await page.getByRole("button", { name: /登録する/ }).click();
-    const row = page.locator("#member-table tbody tr", { hasText: name });
-    await expect(row).toBeVisible();
-    await row.getByRole("button", { name: "削除" }).click();
-    await expect(page.locator("#member-table tbody")).not.toContainText(name);
+    await page.getByRole("button", { name: /参加者/ }).click();
+    await expect(page.locator("#member-table")).toBeVisible();
+    // 登録フォームは廃止されていること
+    await expect(page.locator("#member-name")).toHaveCount(0);
+    await expect(page.locator("#member-form")).toHaveCount(0);
   });
 });

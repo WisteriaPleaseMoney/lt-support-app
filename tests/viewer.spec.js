@@ -41,6 +41,14 @@ test.describe("参加者用ページ", () => {
     ).toHaveAttribute("href", "https://github.com/WisteriaPleaseMoney");
   });
 
+  test("未ログインではログイン・新規登録ボタンが見える", async ({ page }) => {
+    await page.goto("/index.html");
+    await expect(page.getByRole("button", { name: /ログイン/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /新規登録/ })).toBeVisible();
+    // 参加表明や発表登録の操作は未ログインでは出ない
+    await expect(page.locator("#view-events")).not.toContainText("参加する");
+  });
+
   test("読み込みエラーが表示されない", async ({ page }) => {
     await page.goto("/index.html");
     await expect(page.locator("#view-events")).not.toContainText("読み込みに失敗しました");
