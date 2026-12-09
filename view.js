@@ -198,10 +198,12 @@ function renderRanking() {
   const byName = (a, b) => a.display_name.localeCompare(b.display_name);
   const attRows = [...base].sort((a, b) => b.att - a.att || b.talk - a.talk || byName(a, b));
   const talkRows = [...base].sort((a, b) => b.talk - a.talk || b.att - a.att || byName(a, b));
-  document.querySelector("#view-attend-table tbody").innerHTML = attRows.length === 0
+  const attBody = document.querySelector("#view-attend-table tbody");
+  if (attBody) attBody.innerHTML = attRows.length === 0
     ? empty
     : attRows.map((m, i) => `<tr>${nameCell(m, i, m.att)}<td>${m.att}</td></tr>`).join("");
-  document.querySelector("#view-talk-table tbody").innerHTML = talkRows.length === 0
+  const talkBody = document.querySelector("#view-talk-table tbody");
+  if (talkBody) talkBody.innerHTML = talkRows.length === 0
     ? empty
     : talkRows.map((m, i) => `<tr>${nameCell(m, i, m.talk)}<td>${m.talk}</td></tr>`).join("");
 }
