@@ -281,10 +281,21 @@ document.getElementById("view-events").addEventListener("click", async (e) => {
 
   if (action === "delete-talk") {
     const t = talksCache.find((x) => x.id === btn.dataset.talk);
-    if (!t || !confirm("この発表を削除しますか？")) return;
+    if (!t) return;
+    // 同じ開催回に自分の発表が他に残っていない場合は、参加登録もまとめて解除する
+    const stillHasTalk = talksCache.some(
+      (x) => x.event_id === t.event_id && x.user_id === t.user_id && x.id !== t.id
+    );
+    const msg = stillHasTalk
+      ? "この発表を削除しますか？"
+      : "この発表を削除しますか？\n参加登録もあわせて解除されます。";
+    if (!confirm(msg)) return;
     if (t.file_path) await db.storage.from(SLIDES_BUCKET).remove([t.file_path]);
     const { error } = await db.from("talks").delete().eq("id", t.id);
     if (error) return alert("削除に失敗しました: " + error.message);
+    if (!stillHasTalk) {
+      await db.from("attendances").delete().eq("event_id", t.event_id).eq("user_id", t.user_id);
+    }
     await loadAll();
   }
 
