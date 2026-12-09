@@ -75,9 +75,10 @@
     <div class="card">
       <h2>開催回を作成</h2>
       <form id="event-form">
-        <label>開催日 <input type="text" id="event-date" placeholder="クリックして日付を選択" autocomplete="off" required></label>
+        <label>開催日時 <input type="text" id="event-date" placeholder="クリックして日時を選択" autocomplete="off" required></label>
         <label>タイトル <input type="text" id="event-title" placeholder="例：第12回 LT会" required></label>
-        <label>メモ <input type="text" id="event-memo" placeholder="任意"></label>
+        <label>テーマ <input type="text" id="event-theme" placeholder="例：テーマ不問"></label>
+        <label>本文 <textarea id="event-body" rows="4" placeholder="任意（複数行可）"></textarea></label>
         <button type="submit"><span class="material-symbols-rounded">add</span>作成する</button>
       </form>
     </div>
@@ -92,13 +93,15 @@
     <button id="back-to-events" class="link-btn"><span class="material-symbols-rounded">arrow_back</span>開催回一覧に戻る</button>
     <h2 id="detail-title"></h2>
     <p id="detail-meta" class="muted"></p>
+    <p id="detail-body" class="pre-wrap hidden"></p>
 
     <div class="card">
       <h3>開催回を編集</h3>
       <form id="event-edit-form">
-        <label>開催日 <input type="text" id="edit-date" placeholder="クリックして日付を選択" autocomplete="off" required></label>
+        <label>開催日時 <input type="text" id="edit-date" placeholder="クリックして日時を選択" autocomplete="off" required></label>
         <label>タイトル <input type="text" id="edit-title" required></label>
-        <label>メモ <input type="text" id="edit-memo" placeholder="任意"></label>
+        <label>テーマ <input type="text" id="edit-theme" placeholder="例：テーマ不問"></label>
+        <label>本文 <textarea id="edit-body" rows="4" placeholder="任意（複数行可）"></textarea></label>
         <button type="submit"><span class="material-symbols-rounded">check</span>変更を保存</button>
         <button type="button" id="delete-event" class="danger"><span class="material-symbols-rounded">delete</span>この開催回を削除</button>
       </form>
@@ -138,7 +141,7 @@
   <section id="tab-history" class="tab-panel hidden">
     <div class="card">
       <h2>過去の発表を検索</h2>
-      <input type="search" id="history-search" placeholder="テーマ・発表者名で検索" list="history-user-suggest" autocomplete="off">
+      <input type="search" id="history-search" placeholder="タイトル・発表者名で検索" list="history-user-suggest" autocomplete="off">
       <datalist id="history-user-suggest"></datalist>
       <ul id="history-list" class="list"></ul>
     </div>

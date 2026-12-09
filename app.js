@@ -25,12 +25,14 @@ let currentEventId = null;
 let currentEvent = null;
 
 // ---------- 日付入力（flatpickr：カレンダー付きテキスト入力） ----------
-// 保存形式は Y-m-d のままなので、DB側の形式（date型）とそのまま一致する。
+// 保存形式は "Y-m-d H:i"（DB側は timestamp 型）。表示は fmtEventDate で整形する。
 let fpCreate = null, fpEdit = null;
 if (window.flatpickr) {
   const fpOpts = {
     locale: "ja",
-    dateFormat: "Y-m-d",
+    dateFormat: "Y-m-d H:i",
+    enableTime: true,
+    time_24hr: true,
     allowInput: true,
     disableMobile: true
   };
@@ -39,6 +41,18 @@ if (window.flatpickr) {
 }
 
 // ---------- ユーティリティ ----------
+// 開催日時の表示整形："2026-12-28T19:00:00" → "2026/12/28 19:00"（00:00 のときは日付だけ）
+function fmtEventDate(v) {
+  if (!v) return "";
+  const [d, t] = String(v).split("T");
+  const parts = d.split("-");
+  if (parts.length !== 3) return String(v);
+  const base = parts[0] + "/" + parts[1] + "/" + parts[2];
+  if (!t) return base;
+  const hm = t.slice(0, 5);
+  return hm === "00:00" ? base : base + " " + hm;
+}
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -111,7 +125,7 @@ async function loadEvents() {
       const li = document.createElement("li");
       li.className = "clickable";
       li.innerHTML =
-        `<span><strong>${esc(ev.title)}</strong> <span class="muted">${esc(ev.event_date)}</span></span>` +
+        `<span><strong>${esc(ev.title)}</strong> <span class="muted">${esc(fmtEventDate(ev.event_date))}</span></span>` +
         `<span class="badge">発表 ${count ?? 0} 件</span>`;
       li.addEventListener("click", () => openEvent(ev));
       list.appendChild(li);
@@ -127,7 +141,8 @@ document.getElementById("event-form").addEventListener("submit", async (e) => {
   const { error } = await db.from("events").insert({
     event_date: document.getElementById("event-date").value,
     title: document.getElementById("event-title").value.trim(),
-    memo: document.getElementById("event-memo").value.trim() || null
+    theme: document.getElementById("event-theme").value.trim() || null,
+    body: document.getElementById("event-body").value.trim() || null
   });
   if (error) return alert("作成に失敗しました: " + error.message);
   e.target.reset();
@@ -141,11 +156,15 @@ async function openEvent(ev) {
   currentEvent = ev;
   document.getElementById("detail-title").textContent = ev.title;
   document.getElementById("detail-meta").textContent =
-    ev.event_date + (ev.memo ? " ／ " + ev.memo : "");
-  if (fpEdit) fpEdit.setDate(ev.event_date, false);
-  else document.getElementById("edit-date").value = ev.event_date;
+    fmtEventDate(ev.event_date) + (ev.theme ? " ／ " + ev.theme : "");
+  const bodyEl = document.getElementById("detail-body");
+  bodyEl.textContent = ev.body || "";
+  bodyEl.classList.toggle("hidden", !ev.body);
+  if (fpEdit) fpEdit.setDate(ev.event_date.replace("T", " "), false);
+  else document.getElementById("edit-date").value = ev.event_date.replace("T", " ").slice(0, 16);
   document.getElementById("edit-title").value = ev.title;
-  document.getElementById("edit-memo").value = ev.memo || "";
+  document.getElementById("edit-theme").value = ev.theme || "";
+  document.getElementById("edit-body").value = ev.body || "";
   showTab("event-detail");
   await loadDetailTalks(ev.id);
 }
@@ -159,14 +178,18 @@ document.getElementById("event-edit-form").addEventListener("submit", async (e) 
   const updated = {
     event_date: document.getElementById("edit-date").value,
     title: document.getElementById("edit-title").value.trim(),
-    memo: document.getElementById("edit-memo").value.trim() || null
+    theme: document.getElementById("edit-theme").value.trim() || null,
+    body: document.getElementById("edit-body").value.trim() || null
   };
   const { error } = await db.from("events").update(updated).eq("id", currentEventId);
   if (error) return alert("保存に失敗しました: " + error.message);
   currentEvent = { ...currentEvent, ...updated };
   document.getElementById("detail-title").textContent = updated.title;
   document.getElementById("detail-meta").textContent =
-    updated.event_date + (updated.memo ? " ／ " + updated.memo : "");
+    fmtEventDate(updated.event_date) + (updated.theme ? " ／ " + updated.theme : "");
+  const bodyEl = document.getElementById("detail-body");
+  bodyEl.textContent = updated.body || "";
+  bodyEl.classList.toggle("hidden", !updated.body);
   alert("開催回を更新しました");
 });
 
@@ -209,7 +232,7 @@ async function loadDetailTalks(eventId) {
       const url = fileUrl(t.file_path);
       fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
-    li.innerHTML = `<span>${avatarHtml(t.profiles, t.profiles?.display_name)}<strong>${esc(t.profiles?.display_name || "?")}</strong>：${esc(t.theme)}${fileHtml}</span>`;
+    li.innerHTML = `<span>${avatarHtml(t.profiles, t.profiles?.display_name)}<strong>${esc(t.profiles?.display_name || "?")}</strong>：${esc(t.title)}${fileHtml}</span>`;
     const del = document.createElement("button");
     del.className = "danger";
     del.textContent = "削除";
@@ -356,7 +379,7 @@ async function loadHistory() {
   if (error) { list.innerHTML = "<li>読み込みに失敗しました</li>"; return; }
   const filtered = data.filter((t) =>
     !q ||
-    t.theme.toLowerCase().includes(q) ||
+    t.title.toLowerCase().includes(q) ||
     (t.profiles?.display_name || "").toLowerCase().includes(q));
   if (filtered.length === 0) {
     list.innerHTML = "<li class='muted'>該当する発表がありません</li>";
@@ -371,8 +394,8 @@ async function loadHistory() {
       fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML =
-      `<span><strong>${esc(t.theme)}</strong><br>` +
-      `<span class="muted">${avatarHtml(t.profiles, t.profiles?.display_name)}${esc(t.profiles?.display_name || "?")} ／ ${esc(t.events?.title || "")}（${esc(t.events?.event_date || "")}）</span></span>` +
+      `<span><strong>${esc(t.title)}</strong><br>` +
+      `<span class="muted">${avatarHtml(t.profiles, t.profiles?.display_name)}${esc(t.profiles?.display_name || "?")} ／ ${esc(t.events?.title || "")}（${esc(fmtEventDate(t.events?.event_date || ""))}）</span></span>` +
       `<span>${fileHtml}</span>`;
     list.appendChild(li);
   }

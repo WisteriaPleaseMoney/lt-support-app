@@ -36,6 +36,18 @@ let profilesCache = [];
 let attendancesCache = [];
 
 // ---------- ユーティリティ ----------
+// 開催日時の表示整形："2026-12-28T19:00:00" → "2026/12/28 19:00"（00:00 のときは日付だけ）
+function fmtEventDate(v) {
+  if (!v) return "";
+  const [d, t] = String(v).split("T");
+  const parts = d.split("-");
+  if (parts.length !== 3) return String(v);
+  const base = parts[0] + "/" + parts[1] + "/" + parts[2];
+  if (!t) return base;
+  const hm = t.slice(0, 5);
+  return hm === "00:00" ? base : base + " " + hm;
+}
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -117,7 +129,7 @@ function talkRowHtml(t) {
     ? `<span class="talk-actions"><button type="button" class="link-btn" data-action="edit-talk" data-talk="${t.id}"><span class="material-symbols-rounded">edit</span>編集</button>` +
       `<button type="button" class="link-btn" data-action="delete-talk" data-talk="${t.id}"><span class="material-symbols-rounded">delete</span>削除</button></span>`
     : "";
-  return `<li data-talk-id="${t.id}"><span>${avatarHtml(p, name)}<strong>${esc(name)}</strong>：${esc(t.theme)}${link}</span>${actions}</li>`;
+  return `<li data-talk-id="${t.id}"><span>${avatarHtml(p, name)}<strong>${esc(name)}</strong>：${esc(t.title)}${link}</span>${actions}</li>`;
 }
 
 function renderEvents() {
@@ -149,9 +161,9 @@ function renderEvents() {
         `<div class="event-actions">${attendBtn}` +
         `<button type="button" class="link-btn" data-action="toggle-talk-form" data-event="${ev.id}"><span class="material-symbols-rounded">present_to_all</span>発表を登録する</button></div>` +
         `<form class="talk-create-form hidden" data-talk-form="${ev.id}">` +
-        `<label>テーマ <input type="text" name="theme" required></label>` +
+        `<label>タイトル <input type="text" name="title" required></label>` +
         `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
-        `<p class="muted">ファイルは任意です。公開したくない場合はテーマだけ登録できます。</p>` +
+        `<p class="muted">ファイルは任意です。公開したくない場合はタイトルだけ登録できます。</p>` +
         `<button type="submit"><span class="material-symbols-rounded">add</span>登録する</button>` +
         `</form>`;
     } else if (session && !myProfile) {
@@ -159,8 +171,9 @@ function renderEvents() {
     }
 
     section.innerHTML =
-      `<h3>${esc(ev.title)} <span class="muted">${esc(ev.event_date)}</span></h3>` +
-      (ev.memo ? `<p class="muted">${esc(ev.memo)}</p>` : "") +
+      `<h3>${esc(ev.title)} <span class="muted">${esc(fmtEventDate(ev.event_date))}</span></h3>` +
+      (ev.theme ? `<p class="muted">${esc(ev.theme)}</p>` : "") +
+      (ev.body ? `<p class="muted pre-wrap">${esc(ev.body)}</p>` : "") +
       `<ul class="list">${items}</ul>` +
       actionHtml;
     box.appendChild(section);
@@ -195,7 +208,7 @@ function applySearch() {
   document.querySelectorAll("#view-events li[data-talk-id]").forEach((li) => {
     const t = talksCache.find((x) => x.id === li.dataset.talkId);
     const hit = !q || !t ||
-      t.theme.toLowerCase().includes(q) ||
+      t.title.toLowerCase().includes(q) ||
       (t.profiles?.display_name || "").toLowerCase().includes(q);
     li.style.display = hit ? "" : "none";
   });
@@ -237,7 +250,11 @@ document.getElementById("view-events").addEventListener("click", async (e) => {
 
   if (action === "toggle-talk-form") {
     const form = document.querySelector(`[data-talk-form="${btn.dataset.event}"]`);
-    if (form) form.classList.toggle("hidden");
+    if (form) {
+      const open = !form.classList.toggle("hidden");
+      btn.classList.toggle("active", open);
+      btn.setAttribute("aria-expanded", String(open));
+    }
   }
 
   if (action === "delete-talk") {
@@ -255,11 +272,11 @@ document.getElementById("view-events").addEventListener("click", async (e) => {
     const li = btn.closest("li");
     li.innerHTML =
       `<form class="talk-edit-form" data-edit-form="${t.id}">` +
-      `<label>テーマ <input type="text" name="theme" value="${esc(t.theme)}" required></label>` +
+      `<label>タイトル <input type="text" name="title" value="${esc(t.title)}" required></label>` +
       (t.file_path
         ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
           `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
-          `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（テーマだけ残す）</label>`
+          `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（タイトルだけ残す）</label>`
         : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>`) +
       `<button type="submit"><span class="material-symbols-rounded">check</span>保存する</button> ` +
       `<button type="button" class="link-btn" data-action="cancel-edit">キャンセル</button>` +
@@ -282,7 +299,7 @@ document.getElementById("view-events").addEventListener("submit", async (e) => {
 
   if (createForm) {
     const eventId = createForm.dataset.talkForm;
-    const theme = createForm.elements.theme.value.trim();
+    const title = createForm.elements.title.value.trim();
     const file = createForm.elements.file.files[0] || null;
     let filePath = null, fileName = null;
     if (file) {
@@ -292,7 +309,7 @@ document.getElementById("view-events").addEventListener("submit", async (e) => {
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
     }
     const { error } = await db.from("talks").insert({
-      event_id: eventId, user_id: uid, theme, file_path: filePath, file_name: fileName
+      event_id: eventId, user_id: uid, title, file_path: filePath, file_name: fileName
     });
     if (error) {
       if (filePath) await db.storage.from(SLIDES_BUCKET).remove([filePath]);
@@ -306,10 +323,10 @@ document.getElementById("view-events").addEventListener("submit", async (e) => {
   if (editForm) {
     const t = talksCache.find((x) => x.id === editForm.dataset.editForm);
     if (!t) return;
-    const theme = editForm.elements.theme.value.trim();
+    const title = editForm.elements.title.value.trim();
     const file = editForm.elements.file?.files[0] || null;
     const removeFile = editForm.elements["remove-file"]?.checked || false;
-    const updates = { theme };
+    const updates = { title };
     let oldPath = null;
     if (file) {
       const newPath = `${uid}/${t.event_id}/${Date.now()}_${file.name}`;

@@ -120,7 +120,7 @@ if (!email || !password) {
       // 開催回作成（管理者）
       const e = await api("/rest/v1/events", {
         token, method: "POST",
-        body: { title: `${PREFIX}event`, event_date: "2030-01-01", memo: "integration test" },
+        body: { title: `${PREFIX}event`, event_date: "2030-01-01", theme: "integration test" },
       });
       check("E create event", e.status === 201 && e.json?.[0]?.id, `status=${e.status}`);
       eventId = e.json?.[0]?.id;
@@ -173,19 +173,19 @@ if (!email || !password) {
         // 自分の発表は登録できる
         const tk = await api("/rest/v1/talks", {
           token: pToken, method: "POST",
-          body: { event_id: eventId, user_id: pId, theme: `${PREFIX}theme` },
+          body: { event_id: eventId, user_id: pId, title: `${PREFIX}theme` },
         });
         check("G create own talk", tk.status === 201, `status=${tk.status} ${tk.text.slice(0, 120)}`);
 
         // 他人の名前では登録できない
         const tk2 = await api("/rest/v1/talks", {
           token: pToken, method: "POST",
-          body: { event_id: eventId, user_id: adminId, theme: `${PREFIX}fake` },
+          body: { event_id: eventId, user_id: adminId, title: `${PREFIX}fake` },
         });
         check("G cannot create talk for others", tk2.status === 401 || tk2.status === 403,
           `status=${tk2.status}`);
         if (tk2.status === 201) {
-          await api(`/rest/v1/talks?user_id=eq.${adminId}&theme=eq.${PREFIX}fake`, { token, method: "DELETE" });
+          await api(`/rest/v1/talks?user_id=eq.${adminId}&title=eq.${PREFIX}fake`, { token, method: "DELETE" });
         }
 
         // 参加表明の登録→取消
@@ -210,7 +210,7 @@ if (!email || !password) {
 
         // join 参照（参加者ページの読み方）
         const j = await api(
-          `/rest/v1/talks?select=theme,profiles(display_name),events(title)&event_id=eq.${eventId}`,
+          `/rest/v1/talks?select=title,profiles(display_name),events(title)&event_id=eq.${eventId}`,
           { token: pToken });
         check("G join read talks",
           j.status === 200 && j.json?.[0]?.profiles?.display_name === `${PREFIX}participant` &&

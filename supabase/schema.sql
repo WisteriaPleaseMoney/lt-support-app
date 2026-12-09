@@ -44,8 +44,9 @@ create table if not exists public.profiles (
 create table if not exists public.events (
   id         uuid primary key default gen_random_uuid(),
   title      text not null,
-  event_date date not null,
-  memo       text,
+  event_date timestamp not null,
+  theme      text,
+  body       text,
   created_at timestamptz not null default now()
 );
 
@@ -54,7 +55,7 @@ create table if not exists public.talks (
   id         uuid primary key default gen_random_uuid(),
   event_id   uuid not null references public.events(id) on delete cascade,
   user_id    uuid not null references public.profiles(id) on delete cascade,
-  theme      text not null,
+  title      text not null,
   file_path  text,  -- Storage内のパス（例: <user_id>/<event_id>/1700000000000_slide.pdf）
   file_name  text,  -- 表示用の元のファイル名
   created_at timestamptz not null default now()
