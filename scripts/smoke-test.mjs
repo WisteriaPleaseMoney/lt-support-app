@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const config = readFileSync(new URL("./config.js", `file://${process.cwd()}/`), "utf8");
+const config = readFileSync(new URL("./js/config.js", `file://${process.cwd()}/`), "utf8");
 const url = config.match(/SUPABASE_URL:\s*"([^"]+)"/)?.[1];
 const key = config.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/)?.[1];
 if (!url || !key || url.includes("YOUR_") || key.includes("YOUR_")) {

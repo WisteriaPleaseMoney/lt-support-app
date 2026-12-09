@@ -27,7 +27,7 @@ import { readFileSync } from "node:fs";
 let url = process.env.SUPABASE_URL;
 let key = process.env.SUPABASE_ANON_KEY;
 if (!url || !key) {
-  const config = readFileSync(new URL("../config.js", import.meta.url), "utf8");
+  const config = readFileSync(new URL("../js/config.js", import.meta.url), "utf8");
   url = url || config.match(/SUPABASE_URL:\s*"([^"]+)"/)?.[1];
   key = key || config.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/)?.[1];
 }

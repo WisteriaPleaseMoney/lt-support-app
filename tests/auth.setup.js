@@ -18,7 +18,7 @@ const baseURL =
   "https://wisteriapleasemoney.github.io/lt-support-app";
 
 function readConfig() {
-  const config = readFileSync(new URL("../config.js", import.meta.url), "utf8");
+  const config = readFileSync(new URL("../js/config.js", import.meta.url), "utf8");
   return {
     url: process.env.SUPABASE_URL || config.match(/SUPABASE_URL:\s*"([^"]+)"/)?.[1],
     key: process.env.SUPABASE_ANON_KEY || config.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/)?.[1],

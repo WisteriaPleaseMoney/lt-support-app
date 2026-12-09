@@ -87,15 +87,18 @@ CI（GitHub Actions）では Repository secrets に `LT_TEST_EMAIL` / `LT_TEST_P
 
 ```
 index.html          参加者用ページ（閲覧＋ログイン機能）
-view.js             参加者用ページの本体
 admin.html          管理者用ページ（ログイン必須）
-app.js              管理者用ページの本体
-style.css           スタイル（Material Design 3）
-config.js           Supabase接続設定（自分の値に書き換える）
-config.example.js   設定のサンプル
+privacy.html        プライバシーポリシー
+css/style.css       スタイル（Material Design 3）
+js/view.js          参加者用ページの本体
+js/app.js           管理者用ページの本体
+js/theme.js         ライト／ダークテーマ切り替え（共通）
+js/config.js        Supabase接続設定（自分の値に書き換える）
+js/config.example.js  設定のサンプル
 supabase/schema.sql DB定義（テーブル・RLS・Storageバケット）
 supabase/migration-participants.sql  参加者アカウント制への移行SQL
 scripts/            スモークテスト・結合テスト
+tests/              Playwright E2Eテスト
 ```
 
 ## セットアップ手順
@@ -121,11 +124,11 @@ scripts/            スモークテスト・結合テスト
 2. `slides` と `avatars` というバケットがあればOK
 3. なければ「New bucket」で同名のバケットを **Public bucket をON** にして作成
 
-### 4. 接続情報を config.js に設定する
+### 4. 接続情報を js/config.js に設定する
 
 1. ダッシュボードの **Settings（歯車）> API** を開く
 2. `Project URL` と `anon public` キーをコピーする
-3. このリポジトリの `config.js` を開き、値を書き換える
+3. このリポジトリの `js/config.js` を開き、値を書き換える
 
 ```js
 window.LT_CONFIG = {
@@ -136,8 +139,8 @@ window.LT_CONFIG = {
 
 4. 変更をコミットしてプッシュする
 
-> **anonキーについて**：anonキーはブラウザ向けアプリで使う「公開前提」のキーです。config.js に書いてGitHubに公開しても設計上問題ありません（データへのアクセス制御はデータベース側のRLSポリシーが担います）。
-> 一方、**service_role キーは管理者権限のキーなので、絶対に config.js やリポジトリに含めないでください。**
+> **anonキーについて**：anonキーはブラウザ向けアプリで使う「公開前提」のキーです。js/config.js に書いてGitHubに公開しても設計上問題ありません（データへのアクセス制御はデータベース側のRLSポリシーが担います）。
+> 一方、**service_role キーは管理者権限のキーなので、絶対に js/config.js やリポジトリに含めないでください。**
 
 ### 5. GitHub Pages を有効化する
 
