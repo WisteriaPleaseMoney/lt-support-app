@@ -662,6 +662,14 @@ a.file-link { color: var(--md-sys-color-primary); }
 .attend-btn.active {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+/* 強調表示（primary-container）の上では、淡色同士で埋もれないよう白系の面にする */
+#view-upcoming .event-next .attend-btn.active,
+#view-upcoming .event-live .attend-btn.active {
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-primary);
 }
 .attend-btn:disabled { opacity: 0.75; cursor: default; }
 .talk-actions { margin-left: 8px; white-space: nowrap; }
