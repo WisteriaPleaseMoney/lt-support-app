@@ -585,17 +585,45 @@ a.file-link { color: var(--md-sys-color-primary); }
 }
 
 /* ---------- 参加者ページ ---------- */
-#view-events section + section {
+#view-events section + section,
+#view-upcoming section + section {
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
-#view-events h3 {
+#view-events h3,
+#view-upcoming h3 {
   margin: 0 0 8px;
   font-size: 1.125rem; /* title-medium〜large */
   font-weight: 500;
 }
-#view-events h3 .muted { margin-left: 8px; font-size: 0.875rem; }
+#view-events h3 .muted,
+#view-upcoming h3 .muted { margin-left: 8px; font-size: 0.875rem; }
+
+/* 開催予定の強調表示（直近の開催回を目立たせる） */
+#view-upcoming .event-next,
+#view-upcoming .event-live {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: var(--md-sys-shape-corner-medium);
+  padding: 16px;
+}
+#view-upcoming .event-next .muted,
+#view-upcoming .event-live .muted { color: var(--md-sys-color-on-primary-container); opacity: 0.75; }
+.event-badge-row { margin: 0 0 8px; }
+.event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 999px;
+  padding: 2px 10px 2px 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.event-badge .material-symbols-rounded { font-size: 16px; }
+.event-badge.live { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
 
 /* スライド等のファイルリンク：途中で折らず、はみ出す場合は … で省略 */
 .slide-link {

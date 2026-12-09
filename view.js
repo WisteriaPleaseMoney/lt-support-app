@@ -157,15 +157,26 @@ function talkRowHtml(t) {
   return `<li data-talk-id="${t.id}"><span><strong>${esc(t.title)}</strong>${link} <span class="muted talk-presenter">${avatarHtml(p, name)}${esc(name)}</span></span>${actions}</li>`;
 }
 
-function renderEvents() {
-  const box = document.getElementById("view-events");
-  if (eventsCache.length === 0) {
-    box.innerHTML = "<p class='muted'>まだ開催回がありません</p>";
-    return;
+const LIVE_WINDOW_MS = 3 * 60 * 60 * 1000; // 開始から3時間以内は「開催中」とみなす
+
+function eventBadge(ev, now, isNearest) {
+  const start = new Date(ev.event_date).getTime();
+  if (start <= now && now <= start + LIVE_WINDOW_MS) {
+    return `<span class="event-badge live"><span class="material-symbols-rounded">sensors</span>開催中</span>`;
   }
-  box.innerHTML = "";
-  for (const ev of eventsCache) {
+  if (start > now) {
+    const d = new Date(ev.event_date);
+    const n = new Date(now);
+    const sameDay = d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+    if (sameDay) return `<span class="event-badge"><span class="material-symbols-rounded">event</span>本日開催</span>`;
+    if (isNearest) return `<span class="event-badge"><span class="material-symbols-rounded">event_upcoming</span>次回開催</span>`;
+  }
+  return "";
+}
+
+function buildEventSection(ev, badgeHtml, cls) {
     const section = document.createElement("section");
+    if (cls) section.className = cls;
     const evTalks = talksCache.filter((t) => t.event_id === ev.id);
     const items = evTalks.length === 0
       ? "<li class='muted'>発表はまだ登録されていません</li>"
@@ -196,12 +207,43 @@ function renderEvents() {
     }
 
     section.innerHTML =
+      (badgeHtml ? `<p class="event-badge-row">${badgeHtml}</p>` : "") +
       `<h3>${esc(ev.title)} <span class="muted">${esc(fmtEventDate(ev.event_date))}</span></h3>` +
       (ev.theme ? `<p class="muted">${esc(ev.theme)}</p>` : "") +
       (ev.body ? `<p class="muted pre-wrap">${esc(ev.body)}</p>` : "") +
       `<ul class="list">${items}</ul>` +
       actionHtml;
-    box.appendChild(section);
+    return section;
+}
+
+function renderEvents() {
+  const upBox = document.getElementById("view-upcoming");
+  const pastBox = document.getElementById("view-events");
+  if (!upBox || !pastBox) return;
+  const now = Date.now();
+  const upcoming = [];
+  const past = [];
+  for (const ev of eventsCache) {
+    const start = new Date(ev.event_date).getTime();
+    if (now <= start + LIVE_WINDOW_MS) upcoming.push(ev);
+    else past.push(ev);
+  }
+  upcoming.sort((a, b) => new Date(a.event_date) - new Date(b.event_date));
+  // past は eventsCache の並び（開催日時の新しい順）を維持する
+  upBox.innerHTML = "";
+  if (upcoming.length === 0) {
+    upBox.innerHTML = "<p class='muted'>開催予定のLTがありません</p>";
+  } else {
+    upcoming.forEach((ev, i) => {
+      const live = new Date(ev.event_date).getTime() <= now;
+      upBox.appendChild(buildEventSection(ev, eventBadge(ev, now, i === 0), live ? "event-live" : i === 0 ? "event-next" : ""));
+    });
+  }
+  pastBox.innerHTML = "";
+  if (past.length === 0) {
+    pastBox.innerHTML = "<p class='muted'>過去のLTはまだありません</p>";
+  } else {
+    for (const ev of past) pastBox.appendChild(buildEventSection(ev, "", ""));
   }
 }
 
@@ -267,7 +309,7 @@ function fillUserSuggest() {
 
 function applySearch() {
   const q = document.getElementById("view-search").value.trim().toLowerCase();
-  document.querySelectorAll("#view-events li[data-talk-id]").forEach((li) => {
+  document.querySelectorAll("#vtab-events li[data-talk-id]").forEach((li) => {
     const t = talksCache.find((x) => x.id === li.dataset.talkId);
     const hit = !q || !t ||
       t.title.toLowerCase().includes(q) ||
@@ -294,7 +336,7 @@ vtabBtns.forEach((btn) => {
 });
 
 // ---------- 参加・発表まわりの操作（イベント委譲） ----------
-document.getElementById("view-events").addEventListener("click", async (e) => {
+document.getElementById("vtab-events").addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-action]");
   if (!btn || !db || !session) return;
   const action = btn.dataset.action;
@@ -377,7 +419,7 @@ document.getElementById("view-events").addEventListener("click", async (e) => {
   }
 });
 
-document.getElementById("view-events").addEventListener("submit", async (e) => {
+document.getElementById("vtab-events").addEventListener("submit", async (e) => {
   const createForm = e.target.closest("[data-talk-form]");
   const editForm = e.target.closest("[data-edit-form]");
   if (!createForm && !editForm) return;
