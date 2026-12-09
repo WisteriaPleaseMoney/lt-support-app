@@ -117,9 +117,19 @@
   <section id="vtab-ranking" class="tab-panel hidden">
     <div class="card">
       <h2><span class="material-symbols-rounded">leaderboard</span> メンバー一覧・ランキング</h2>
-      <table id="view-member-table">
+      <div class="rank-tabs">
+        <button type="button" class="rank-tab active" data-rank-tab="attend"><span class="material-symbols-rounded">how_to_reg</span>参加ランキング</button>
+        <button type="button" class="rank-tab" data-rank-tab="talk"><span class="material-symbols-rounded">present_to_all</span>発表ランキング</button>
+      </div>
+      <table id="view-attend-table">
         <thead>
-          <tr><th>名前</th><th>参加回数</th><th>発表回数</th></tr>
+          <tr><th>名前</th><th>参加回数</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <table id="view-talk-table" class="hidden">
+        <thead>
+          <tr><th>名前</th><th>発表回数</th></tr>
         </thead>
         <tbody></tbody>
       </table>

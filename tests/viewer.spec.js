@@ -17,7 +17,7 @@ test.describe("参加者用ページ", () => {
   test("タブでランキングに切り替えられる", async ({ page }) => {
     await page.goto("/index.html");
     await page.getByRole("button", { name: /ランキング/ }).click();
-    await expect(page.locator("#view-member-table")).toBeVisible();
+    await expect(page.locator("#view-attend-table")).toBeVisible();
     await expect(page.locator("#vtab-events")).toBeHidden();
     await page.getByRole("button", { name: /開催回と発表/ }).click();
     await expect(page.locator("#vtab-events")).toBeVisible();

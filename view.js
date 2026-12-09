@@ -181,18 +181,40 @@ function renderEvents() {
 }
 
 // ---------- ランキング ----------
+function crownHtml(rank, count) {
+  if (count <= 0 || rank > 2) return "";
+  return `<span class="material-symbols-rounded crown crown-${rank + 1}">crown</span>`;
+}
+
 function renderRanking() {
-  const tbody = document.querySelector("#view-member-table tbody");
   const attCount = {}, talkCount = {};
   attendancesCache.forEach((a) => attCount[a.user_id] = (attCount[a.user_id] || 0) + 1);
   talksCache.forEach((t) => talkCount[t.user_id] = (talkCount[t.user_id] || 0) + 1);
-  const rows = profilesCache
-    .map((p) => ({ ...p, att: attCount[p.id] || 0, talk: talkCount[p.id] || 0 }))
-    .sort((a, b) => b.talk - a.talk || b.att - a.att || a.display_name.localeCompare(b.display_name));
-  tbody.innerHTML = rows.length === 0
-    ? "<tr><td colspan='3' class='muted'>メンバーが未登録です</td></tr>"
-    : rows.map((m) => `<tr><td>${avatarHtml(m, m.display_name)}${esc(m.display_name)}${m.discord_id ? `<span class="discord-id">Discord: ${esc(m.discord_id)}</span>` : ""}</td><td>${m.att}</td><td>${m.talk}</td></tr>`).join("");
+  const base = profilesCache
+    .map((p) => ({ ...p, att: attCount[p.id] || 0, talk: talkCount[p.id] || 0 }));
+  const nameCell = (m, rank, count) =>
+    `<td>${crownHtml(rank, count)}${avatarHtml(m, m.display_name)}${esc(m.display_name)}${m.discord_id ? `<span class="discord-id">Discord: ${esc(m.discord_id)}</span>` : ""}</td>`;
+  const empty = "<tr><td colspan='2' class='muted'>メンバーが未登録です</td></tr>";
+  const byName = (a, b) => a.display_name.localeCompare(b.display_name);
+  const attRows = [...base].sort((a, b) => b.att - a.att || b.talk - a.talk || byName(a, b));
+  const talkRows = [...base].sort((a, b) => b.talk - a.talk || b.att - a.att || byName(a, b));
+  document.querySelector("#view-attend-table tbody").innerHTML = attRows.length === 0
+    ? empty
+    : attRows.map((m, i) => `<tr>${nameCell(m, i, m.att)}<td>${m.att}</td></tr>`).join("");
+  document.querySelector("#view-talk-table tbody").innerHTML = talkRows.length === 0
+    ? empty
+    : talkRows.map((m, i) => `<tr>${nameCell(m, i, m.talk)}<td>${m.talk}</td></tr>`).join("");
 }
+
+// ランキング内の参加／発表タブ切り替え
+document.querySelectorAll("[data-rank-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-rank-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+    const isAttend = btn.dataset.rankTab === "attend";
+    document.getElementById("view-attend-table").classList.toggle("hidden", !isAttend);
+    document.getElementById("view-talk-table").classList.toggle("hidden", isAttend);
+  });
+});
 
 // ---------- 検索 ----------
 function fillUserSuggest() {
@@ -269,6 +291,17 @@ document.getElementById("view-events").addEventListener("click", async (e) => {
   if (action === "edit-talk") {
     const t = talksCache.find((x) => x.id === btn.dataset.talk);
     if (!t) return;
+    // 編集中は、その開催回の参加・発表登録ボタンを隠して画面をすっきりさせる
+    const section = btn.closest("section");
+    if (section) {
+      section.querySelector(".event-actions")?.classList.add("hidden");
+      section.querySelector(".talk-create-form")?.classList.add("hidden");
+      const toggleBtn = section.querySelector('[data-action="toggle-talk-form"]');
+      if (toggleBtn) {
+        toggleBtn.classList.remove("active");
+        toggleBtn.setAttribute("aria-expanded", "false");
+      }
+    }
     const li = btn.closest("li");
     li.innerHTML =
       `<form class="talk-edit-form" data-edit-form="${t.id}">` +

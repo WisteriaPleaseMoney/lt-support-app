@@ -351,6 +351,31 @@ button.danger:hover { background: color-mix(in srgb, var(--md-sys-color-error) 9
   color: var(--md-sys-color-on-secondary-container);
 }
 
+/* ---------- ランキング内タブ・王冠 ---------- */
+.rank-tabs { display: flex; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap; }
+.rank-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  box-shadow: none;
+  cursor: pointer;
+}
+.rank-tab:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent); box-shadow: none; }
+.rank-tab.active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border-color: transparent;
+}
+.crown { font-size: 20px; vertical-align: -4px; margin-right: 2px; }
+.crown-1 { color: #e6a817; }
+.crown-2 { color: #9aa0a6; }
+.crown-3 { color: #c47f42; }
+
 /* ---------- List ---------- */
 .list { list-style: none; margin: 0; padding: 0; }
 .list li {
