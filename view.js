@@ -241,12 +241,16 @@ function applySearch() {
 document.getElementById("view-search").addEventListener("input", applySearch);
 
 // ---------- タブ切り替え ----------
-document.querySelectorAll("[data-vtab]").forEach((btn) => {
+// パネルの一覧はタブボタン（data-vtab）から導出する。ハードコードした
+// 一覧と HTML 側のタブがずれる（タブ追加時に直し忘れる）と、選択中の
+// タブのパネルが hidden のまま残って本文が真っ白になるため。
+const vtabBtns = document.querySelectorAll("[data-vtab]");
+vtabBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("[data-vtab]").forEach((b) =>
-      b.classList.toggle("active", b === btn));
-    ["events", "ranking", "about"].forEach((t) => {
-      document.getElementById("vtab-" + t).classList.toggle("hidden", t !== btn.dataset.vtab);
+    vtabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+    vtabBtns.forEach((b) => {
+      const panel = document.getElementById("vtab-" + b.dataset.vtab);
+      if (panel) panel.classList.toggle("hidden", b !== btn);
     });
   });
 });

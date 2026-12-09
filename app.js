@@ -98,8 +98,9 @@ document.querySelectorAll(".tab").forEach((btn) => {
 function showTab(name) {
   document.querySelectorAll(".tab").forEach((b) =>
     b.classList.toggle("active", b.dataset.tab === name));
-  ["events", "event-detail", "members", "history"].forEach((t) => {
-    document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+  // パネル一覧は DOM から導出する（ハードコード一覧と HTML のずれ防止）
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("hidden", p.id !== "tab-" + name);
   });
   if (name === "events") loadEvents();
   if (name === "members") loadMembers();

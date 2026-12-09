@@ -532,10 +532,11 @@ a.file-link { color: var(--md-sys-color-primary); }
 /* ---------- Responsive / Motion 配慮 ---------- */
 @media (max-width: 600px) {
   header, main { padding-left: 16px; padding-right: 16px; }
-  /* タブは横スクロールで全タブに届くようにする */
-  .tabs { padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: none; white-space: nowrap; }
+  /* タブは3つとも画面幅に収める（横スクロールだと端のタブが切れて見えるため） */
+  .tabs { padding: 0 8px; }
+  .tab { flex: 1 1 0; min-width: 0; overflow: hidden; padding: 14px 4px; font-size: 0.8rem; white-space: nowrap; }
+  .tab .material-symbols-rounded { margin-right: 4px; }
+  .tab.active::after { left: 8px; right: 8px; }
   .card { padding: 16px; }
   .theme-toggle { right: 16px; }
   /* 認証バー：メールは1行占有、ボタン類は次行にまとめる */
