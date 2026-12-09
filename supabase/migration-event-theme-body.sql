@@ -9,6 +9,8 @@
 --   1. events.memo を events.theme に改名する
 --      （既存のメモの内容はそのままテーマとして引き継がれる）。
 --   2. events.body（本文・複数行テキスト）を追加する。
+--   3. talks.theme を talks.title に改名する
+--      （発表の呼び名を「テーマ」から「タイトル」に変更。内容はそのまま引き継がれる）。
 -- ============================================================
 
 do $$
@@ -22,3 +24,13 @@ begin
 end $$;
 
 alter table public.events add column if not exists body text;
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'talks' and column_name = 'theme'
+  ) then
+    alter table public.talks rename column theme to title;
+  end if;
+end $$;
