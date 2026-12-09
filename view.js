@@ -195,7 +195,7 @@ function buildEventSection(ev, badgeHtml, cls) {
       }
       actionHtml =
         `<div class="event-actions">${attendBtn}` +
-        `<button type="button" class="link-btn" data-action="toggle-talk-form" data-event="${ev.id}"><span class="material-symbols-rounded">present_to_all</span>発表を登録する</button></div>` +
+        `<button type="button" class="link-btn" data-action="toggle-talk-form" data-event="${ev.id}"><span class="material-symbols-rounded">present_to_all</span>発表内容を登録</button></div>` +
         `<form class="talk-create-form hidden" data-talk-form="${ev.id}">` +
         `<label>タイトル <input type="text" name="title" required></label>` +
         `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
@@ -345,8 +345,10 @@ document.getElementById("vtab-events").addEventListener("click", async (e) => {
     const eventId = btn.dataset.event;
     btn.disabled = true;
     if (action === "attend") {
+      // 既に参加登録済みの場合はそのまま成功扱いにする（別タブ操作などで
+      // 表示と実データがずれたときに duplicate key エラーにしない）
       const { error } = await db.from("attendances")
-        .insert({ event_id: eventId, user_id: session.user.id });
+        .upsert({ event_id: eventId, user_id: session.user.id });
       if (error) { alert("参加登録に失敗しました: " + error.message); btn.disabled = false; return; }
     } else {
       const { error } = await db.from("attendances")
