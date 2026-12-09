@@ -640,7 +640,15 @@ async function registerPasskey() {
   if (!db) return;
   try {
     const { data, error } = await db.auth.registerPasskey();
-    if (error) return alert("パスキーの登録に失敗しました。認証ダイアログを最後まで完了して、もう一度お試しください。");
+    if (error) {
+      // このデバイスに登録済みの場合はOSが重複を弾く。その場合は登録済みとして扱う
+      if (/previously registered|InvalidState|already/i.test(error.message || "") || error.code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED") {
+        await recordPasskeyMark(session?.user?.id, null);
+        refreshPasskeyRegisterBtn(document.getElementById("viewer-passkey-btn"), session?.user?.id);
+        return alert("このデバイスにはすでにパスキーが登録されています。");
+      }
+      return alert("パスキーの登録に失敗しました。認証ダイアログを最後まで完了して、もう一度お試しください。");
+    }
     await recordPasskeyMark(session?.user?.id, data);
     refreshPasskeyRegisterBtn(document.getElementById("viewer-passkey-btn"), session?.user?.id);
     alert("パスキーを登録しました。次回からパスキーでログインできます。");
