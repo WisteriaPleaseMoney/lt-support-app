@@ -65,7 +65,7 @@
 
 <nav class="tabs requires-auth hidden">
   <button data-tab="events" class="tab active"><span class="material-symbols-rounded">event</span>開催回</button>
-  <button data-tab="members" class="tab"><span class="material-symbols-rounded">group</span>メンバー</button>
+  <button data-tab="members" class="tab"><span class="material-symbols-rounded">group</span>参加者</button>
   <button data-tab="history" class="tab"><span class="material-symbols-rounded">history</span>過去の発表</button>
 </nav>
 
@@ -105,46 +105,20 @@
     </div>
 
     <div class="card">
-      <h3>参加者チェック</h3>
-      <p class="muted">参加したメンバーにチェックを入れて保存してください。</p>
-      <div id="attendance-list" class="checklist"></div>
-      <button id="save-attendance"><span class="material-symbols-rounded">check</span>参加者を保存</button>
-    </div>
-
-    <div class="card">
-      <h3>発表を登録</h3>
-      <form id="talk-form">
-        <label>発表者
-          <select id="talk-member" required></select>
-        </label>
-        <label>テーマ <input type="text" id="talk-theme" placeholder="例：Docker入門" required></label>
-        <label>スライドファイル（任意）
-          <input type="file" id="talk-file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt">
-        </label>
-        <button type="submit"><span class="material-symbols-rounded">add</span>登録する</button>
-      </form>
-    </div>
-
-    <div class="card">
       <h3>この回の発表</h3>
+      <p class="muted">発表の登録と参加表明は、参加者本人が参加者用ページから行います。ここでは不適切な発表の削除だけできます。</p>
       <ul id="detail-talks" class="list"></ul>
     </div>
   </section>
 
-  <!-- メンバー管理 -->
+  <!-- 参加者一覧（参照のみ） -->
   <section id="tab-members" class="tab-panel hidden">
     <div class="card">
-      <h2>メンバーを登録</h2>
-      <form id="member-form">
-        <label>名前 <input type="text" id="member-name" placeholder="例：Discordの表示名" required></label>
-        <button type="submit"><span class="material-symbols-rounded">person_add</span>登録する</button>
-      </form>
-    </div>
-    <div class="card">
-      <h2>メンバー一覧・ランキング</h2>
+      <h2>参加者一覧・ランキング</h2>
+      <p class="muted">参加者は参加者用ページから自分でアカウント登録します。ここは参照専用です。</p>
       <table id="member-table">
         <thead>
-          <tr><th>名前</th><th>参加回数</th><th>発表回数</th><th></th></tr>
+          <tr><th>名前</th><th>Discord ID</th><th>参加回数</th><th>発表回数</th></tr>
         </thead>
         <tbody></tbody>
       </table>

@@ -20,6 +20,7 @@ if (isConfigured && window.supabase) {
 }
 
 const STORAGE_BUCKET = "slides";
+const AVATARS_BUCKET = "avatars";
 let currentEventId = null;
 let currentEvent = null;
 
@@ -49,8 +50,20 @@ function fileUrl(filePath) {
   return db.storage.from(STORAGE_BUCKET).getPublicUrl(filePath).data.publicUrl;
 }
 
-async function fetchMembers() {
-  const { data, error } = await db.from("members").select("*").order("name");
+function iconUrl(iconPath) {
+  if (!iconPath) return null;
+  return db.storage.from(AVATARS_BUCKET).getPublicUrl(iconPath).data.publicUrl;
+}
+
+function avatarHtml(profile, name) {
+  if (profile?.icon_path) {
+    return `<img class="avatar" src="${esc(iconUrl(profile.icon_path))}" alt="">`;
+  }
+  return `<span class="avatar-initial">${esc((name || "?").slice(0, 1))}</span>`;
+}
+
+async function fetchProfiles() {
+  const { data, error } = await db.from("profiles").select("*").order("display_name");
   if (error) throw error;
   return data;
 }
@@ -134,8 +147,6 @@ async function openEvent(ev) {
   document.getElementById("edit-title").value = ev.title;
   document.getElementById("edit-memo").value = ev.memo || "";
   showTab("event-detail");
-  await loadAttendance(ev.id);
-  await loadTalkFormMembers();
   await loadDetailTalks(ev.id);
 }
 
@@ -177,91 +188,12 @@ document.getElementById("delete-event").addEventListener("click", async () => {
   showTab("events");
 });
 
-async function loadAttendance(eventId) {
-  const box = document.getElementById("attendance-list");
-  box.innerHTML = "読み込み中…";
-  const members = await fetchMembers();
-  const { data: att, error } = await db
-    .from("attendances").select("member_id").eq("event_id", eventId);
-  if (error) { box.innerHTML = "読み込みに失敗しました"; return; }
-  const attended = new Set(att.map((a) => a.member_id));
-  box.innerHTML = "";
-  if (members.length === 0) {
-    box.innerHTML = "<span class='muted'>メンバーが未登録です。「メンバー」タブから登録してください。</span>";
-    return;
-  }
-  for (const m of members) {
-    const label = document.createElement("label");
-    label.innerHTML =
-      `<input type="checkbox" value="${m.id}" ${attended.has(m.id) ? "checked" : ""}> ${esc(m.name)}`;
-    box.appendChild(label);
-  }
-}
-
-document.getElementById("save-attendance").addEventListener("click", async () => {
-  if (!db || !currentEventId) return;
-  const checked = [...document.querySelectorAll("#attendance-list input:checked")]
-    .map((i) => i.value);
-  // いったん全削除してから再登録（シンプルな同期方式）
-  const { error: delErr } = await db
-    .from("attendances").delete().eq("event_id", currentEventId);
-  if (delErr) return alert("保存に失敗しました: " + delErr.message);
-  if (checked.length > 0) {
-    const rows = checked.map((memberId) => ({ event_id: currentEventId, member_id: memberId }));
-    const { error } = await db.from("attendances").insert(rows);
-    if (error) return alert("保存に失敗しました: " + error.message);
-  }
-  alert("参加者を保存しました");
-});
-
-async function loadTalkFormMembers() {
-  const sel = document.getElementById("talk-member");
-  const members = await fetchMembers();
-  sel.innerHTML = members.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join("");
-}
-
-document.getElementById("talk-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!db || !currentEventId) return;
-  const memberId = document.getElementById("talk-member").value;
-  const theme = document.getElementById("talk-theme").value.trim();
-  const fileInput = document.getElementById("talk-file");
-  let filePath = null, fileName = null;
-
-  if (fileInput.files.length > 0) {
-    const file = fileInput.files[0];
-    fileName = file.name;
-    // パスは event_id / タイムスタンプ_ファイル名（日本語名はそのまま保持）
-    filePath = `${currentEventId}/${Date.now()}_${file.name}`;
-    const { error: upErr } = await db.storage
-      .from(STORAGE_BUCKET).upload(filePath, file);
-    if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
-  }
-
-  const { error } = await db.from("talks").insert({
-    event_id: currentEventId,
-    member_id: memberId,
-    theme,
-    file_path: filePath,
-    file_name: fileName
-  });
-  if (error) return alert("発表の登録に失敗しました: " + error.message);
-
-  // 発表者は自動で参加者にも含める
-  await db.from("attendances")
-    .upsert({ event_id: currentEventId, member_id: memberId });
-
-  e.target.reset();
-  await loadAttendance(currentEventId);
-  await loadDetailTalks(currentEventId);
-});
-
 async function loadDetailTalks(eventId) {
   const list = document.getElementById("detail-talks");
   list.innerHTML = "読み込み中…";
   const { data, error } = await db
     .from("talks")
-    .select("*, members(name)")
+    .select("*, profiles(display_name, icon_path)")
     .eq("event_id", eventId)
     .order("created_at");
   if (error) { list.innerHTML = "読み込みに失敗しました"; return; }
@@ -277,7 +209,7 @@ async function loadDetailTalks(eventId) {
       const url = fileUrl(t.file_path);
       fileHtml = ` <a class="file-link slide-link" href="${url}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
-    li.innerHTML = `<span><strong>${esc(t.members?.name || "?")}</strong>：${esc(t.theme)}${fileHtml}</span>`;
+    li.innerHTML = `<span>${avatarHtml(t.profiles, t.profiles?.display_name)}<strong>${esc(t.profiles?.display_name || "?")}</strong>：${esc(t.theme)}${fileHtml}</span>`;
     const del = document.createElement("button");
     del.className = "danger";
     del.textContent = "削除";
@@ -292,53 +224,34 @@ async function loadDetailTalks(eventId) {
   }
 }
 
-// ---------- メンバー管理 ----------
-document.getElementById("member-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!db) return alert("Supabaseが未設定です");
-  const name = document.getElementById("member-name").value.trim();
-  const { error } = await db.from("members").insert({ name });
-  if (error) return alert("登録に失敗しました: " + error.message);
-  e.target.reset();
-  loadMembers();
-});
-
+// ---------- 参加者一覧（参照のみ） ----------
+// 参加者の登録・退会は参加者本人が参加者用ページで行う。
+// 管理画面では一覧とランキングの参照だけを行う。
 async function loadMembers() {
   if (!db) return;
   const tbody = document.querySelector("#member-table tbody");
   tbody.innerHTML = "<tr><td colspan='4'>読み込み中…</td></tr>";
   try {
-    const members = await fetchMembers();
-    const { data: att } = await db.from("attendances").select("member_id");
-    const { data: talks } = await db.from("talks").select("member_id");
+    const profiles = await fetchProfiles();
+    const { data: att } = await db.from("attendances").select("user_id");
+    const { data: talks } = await db.from("talks").select("user_id");
     const attCount = {}, talkCount = {};
-    (att || []).forEach((a) => attCount[a.member_id] = (attCount[a.member_id] || 0) + 1);
-    (talks || []).forEach((t) => talkCount[t.member_id] = (talkCount[t.member_id] || 0) + 1);
+    (att || []).forEach((a) => attCount[a.user_id] = (attCount[a.user_id] || 0) + 1);
+    (talks || []).forEach((t) => talkCount[t.user_id] = (talkCount[t.user_id] || 0) + 1);
 
     // 発表回数→参加回数の順でランキング表示
-    const rows = members
-      .map((m) => ({ ...m, att: attCount[m.id] || 0, talk: talkCount[m.id] || 0 }))
-      .sort((a, b) => b.talk - a.talk || b.att - a.att || a.name.localeCompare(b.name));
+    const rows = profiles
+      .map((p) => ({ ...p, att: attCount[p.id] || 0, talk: talkCount[p.id] || 0 }))
+      .sort((a, b) => b.talk - a.talk || b.att - a.att || a.display_name.localeCompare(b.display_name));
 
     tbody.innerHTML = "";
     if (rows.length === 0) {
-      tbody.innerHTML = "<tr><td colspan='4' class='muted'>メンバーが未登録です</td></tr>";
+      tbody.innerHTML = "<tr><td colspan='4' class='muted'>参加者が未登録です</td></tr>";
       return;
     }
-    for (const m of rows) {
+    for (const p of rows) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${esc(m.name)}</td><td>${m.att}</td><td>${m.talk}</td>`;
-      const td = document.createElement("td");
-      const del = document.createElement("button");
-      del.className = "danger";
-      del.textContent = "削除";
-      del.addEventListener("click", async () => {
-        if (!confirm(`「${m.name}」を削除しますか？（参加記録・発表も一緒に削除されます）`)) return;
-        await db.from("members").delete().eq("id", m.id);
-        loadMembers();
-      });
-      td.appendChild(del);
-      tr.appendChild(td);
+      tr.innerHTML = `<td>${avatarHtml(p, p.display_name)}${esc(p.display_name)}</td><td>${esc(p.discord_id || "")}</td><td>${p.att}</td><td>${p.talk}</td>`;
       tbody.appendChild(tr);
     }
   } catch (e) {
@@ -356,13 +269,13 @@ async function loadHistory() {
   list.innerHTML = "<li>読み込み中…</li>";
   const { data, error } = await db
     .from("talks")
-    .select("*, members(name), events(title, event_date)")
+    .select("*, profiles(display_name, icon_path), events(title, event_date)")
     .order("created_at", { ascending: false });
   if (error) { list.innerHTML = "<li>読み込みに失敗しました</li>"; return; }
   const filtered = data.filter((t) =>
     !q ||
     t.theme.toLowerCase().includes(q) ||
-    (t.members?.name || "").toLowerCase().includes(q));
+    (t.profiles?.display_name || "").toLowerCase().includes(q));
   if (filtered.length === 0) {
     list.innerHTML = "<li class='muted'>該当する発表がありません</li>";
     return;
@@ -377,7 +290,7 @@ async function loadHistory() {
     }
     li.innerHTML =
       `<span><strong>${esc(t.theme)}</strong><br>` +
-      `<span class="muted">${esc(t.members?.name || "?")} ／ ${esc(t.events?.title || "")}（${esc(t.events?.event_date || "")}）</span></span>` +
+      `<span class="muted">${avatarHtml(t.profiles, t.profiles?.display_name)}${esc(t.profiles?.display_name || "?")} ／ ${esc(t.events?.title || "")}（${esc(t.events?.event_date || "")}）</span></span>` +
       `<span>${fileHtml}</span>`;
     list.appendChild(li);
   }

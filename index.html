@@ -21,13 +21,81 @@
 <header>
   <h1><span class="material-symbols-rounded">bolt</span> LT会サポート</h1>
   <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ライト／ダークモードを切り替え" title="ライト／ダークモードを切り替え"><span class="material-symbols-rounded">dark_mode</span></button>
-  <p class="subtitle">ライトニングトーク会の記録（参加者用・閲覧のみ）</p>
+  <p class="subtitle">ライトニングトーク会の記録（参加者用）</p>
+  <div id="viewer-auth-actions" class="auth-bar">
+    <button id="open-login-btn" class="link-btn"><span class="material-symbols-rounded">login</span>ログイン</button>
+    <button id="open-signup-btn" class="link-btn"><span class="material-symbols-rounded">person_add</span>新規登録</button>
+  </div>
+  <div id="viewer-auth-bar" class="auth-bar hidden">
+    <span id="viewer-user-chip"></span>
+    <button id="viewer-profile-btn" class="link-btn"><span class="material-symbols-rounded">account_circle</span>プロフィール設定</button>
+    <button id="viewer-passkey-btn" class="link-btn"><span class="material-symbols-rounded">passkey</span>パスキーを登録</button>
+    <button id="viewer-logout-btn" class="link-btn"><span class="material-symbols-rounded">logout</span>ログアウト</button>
+  </div>
 </header>
 
 <div id="setup-warning" class="warning hidden">
   <strong>データの読み込み設定が未完了です。</strong>
   管理者にお問い合わせください。
 </div>
+
+<!-- ログイン／新規登録 -->
+<section id="auth-panel" class="hidden">
+  <div class="card login-card">
+    <div id="login-block">
+      <h2>ログイン</h2>
+      <button type="button" id="v-passkey-login-btn"><span class="material-symbols-rounded">passkey</span>パスキーでログイン</button>
+      <p id="v-passkey-error" class="login-error"></p>
+      <p class="muted">パスキーを登録済みの方は、生体認証などでログインできます。</p>
+      <div class="login-divider"><span>または</span></div>
+      <form id="v-login-form">
+        <label>ログインID <input type="text" id="v-login-id" autocomplete="username" required></label>
+        <label>パスワード <input type="password" id="v-login-password" autocomplete="current-password" required></label>
+        <button type="submit" class="pw-btn"><span class="material-symbols-rounded">password</span>IDとパスワードでログイン</button>
+        <p id="v-login-error" class="login-error"></p>
+      </form>
+      <p class="muted">パスワードを忘れた場合は、パスキーでログインするか、管理者にお問い合わせください。</p>
+      <p class="login-fallback">
+        <button type="button" id="show-signup-btn" class="link-btn">アカウントを持っていない方はこちら（新規登録）</button>
+      </p>
+    </div>
+    <div id="signup-block" class="hidden">
+      <h2>アカウント新規登録</h2>
+      <form id="v-signup-form">
+        <label>ログインID（半角英数字・_・-、3〜20文字） <input type="text" id="v-signup-id" autocomplete="username" required></label>
+        <label>パスワード（6文字以上） <input type="password" id="v-signup-password" autocomplete="new-password" required></label>
+        <label>表示名（発表者名として公開されます） <input type="text" id="v-signup-name" required></label>
+        <button type="submit"><span class="material-symbols-rounded">person_add</span>登録する</button>
+        <p id="v-signup-error" class="login-error"></p>
+      </form>
+      <p class="muted">ログインIDはログイン専用の内部情報で、他の参加者には表示されません。登録後はパスキーの登録がおすすめです（パスワードを忘れた際の復旧手段になります）。</p>
+      <p class="login-fallback">
+        <button type="button" id="show-login-btn" class="link-btn">ログインはこちら</button>
+      </p>
+    </div>
+    <button type="button" id="auth-panel-close" class="link-btn"><span class="material-symbols-rounded">close</span>閉じる</button>
+  </div>
+</section>
+
+<!-- プロフィール設定 -->
+<section id="profile-panel" class="hidden">
+  <div class="card">
+    <h2><span class="material-symbols-rounded">account_circle</span> プロフィール設定</h2>
+    <form id="v-profile-form">
+      <label>表示名 <input type="text" id="v-profile-name" required></label>
+      <label>Discord ID（任意） <input type="text" id="v-profile-discord" placeholder="例：yourname"></label>
+      <label>アイコン画像（任意） <input type="file" id="v-profile-icon" accept="image/*"></label>
+      <div id="v-profile-icon-preview"></div>
+      <button type="submit"><span class="material-symbols-rounded">check</span>保存する</button>
+      <p id="v-profile-error" class="login-error"></p>
+      <p id="v-profile-saved" class="muted hidden">保存しました。</p>
+    </form>
+    <button type="button" id="profile-panel-close" class="link-btn"><span class="material-symbols-rounded">close</span>閉じる</button>
+    <p>
+      <button type="button" id="v-delete-account-btn" class="danger"><span class="material-symbols-rounded">person_remove</span>退会する（プロフィールと発表を削除）</button>
+    </p>
+  </div>
+</section>
 
 <nav class="tabs">
   <button data-vtab="events" class="tab active"><span class="material-symbols-rounded">event</span>開催回と発表</button>
@@ -59,7 +127,7 @@
 </main>
 
 <footer>
-  <p class="muted">LT会サポート（参加者用） — 閲覧専用ページです <span class="footer-link-unit">／ <a class="file-link" href="admin.html">管理者はこちら</a></span></p>
+  <p class="muted">LT会サポート（参加者用） — ログインすると発表の登録と参加表明ができます <span class="footer-link-unit">／ <a class="file-link" href="admin.html">管理者はこちら</a></span></p>
   <p class="copyright">© 2026 <a class="file-link" href="https://github.com/WisteriaPleaseMoney" target="_blank" rel="noopener">WisteriaPleaseMoney</a> ／ 掲載されているスライド等の著作権は各発表者に帰属します</p>
 </footer>
 
