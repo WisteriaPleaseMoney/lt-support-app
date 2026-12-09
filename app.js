@@ -212,6 +212,18 @@ document.getElementById("delete-event").addEventListener("click", async () => {
   showTab("events");
 });
 
+// スライドのアップロード検証（参加者画面と同一ルール。バケット側の制限と対応）
+const SLIDE_MAX_BYTES = 40 * 1024 * 1024;
+const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
+function validateSlideFile(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!SLIDE_EXTS.includes(ext)) {
+    return `対応していないファイル形式です（.${ext}）。PDF・PowerPoint・Keynote・画像・テキストのみアップロードできます。`;
+  }
+  if (file.size > SLIDE_MAX_BYTES) return "ファイルサイズが上限（40MB）を超えています。";
+  return null;
+}
+
 async function loadDetailTalks(eventId) {
   const list = document.getElementById("detail-talks");
   list.innerHTML = "読み込み中…";
@@ -234,6 +246,12 @@ async function loadDetailTalks(eventId) {
       fileHtml = ` <a class="file-link slide-link" href="${esc(url)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">attach_file</span> ${esc(t.file_name || "ファイル")}</a>`;
     }
     li.innerHTML = `<span><strong>${esc(t.title)}</strong>${fileHtml} <span class="muted">${avatarHtml(t.profiles, t.profiles?.display_name)}${esc(t.profiles?.display_name || "?")}</span></span>`;
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "link-btn";
+    edit.innerHTML = '<span class="material-symbols-rounded">edit</span>編集';
+    edit.addEventListener("click", () => renderAdminTalkEdit(li, t, eventId));
+    li.appendChild(edit);
     const del = document.createElement("button");
     del.className = "danger";
     del.textContent = "削除";
@@ -246,6 +264,56 @@ async function loadDetailTalks(eventId) {
     li.appendChild(del);
     list.appendChild(li);
   }
+}
+
+// 管理者による発表の編集（タイトルとスライドファイル）。過去の開催回でも編集できる。
+function renderAdminTalkEdit(li, t, eventId) {
+  li.innerHTML =
+    `<form class="talk-edit-form">` +
+    `<label>タイトル（必須） <input type="text" name="title" value="${esc(t.title)}" required></label>` +
+    (t.file_path
+      ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
+        `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
+        `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（タイトルだけ残す）</label>`
+      : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>`) +
+    `<button type="submit"><span class="material-symbols-rounded">check</span>保存する</button> ` +
+    `<button type="button" class="link-btn" data-cancel>キャンセル</button>` +
+    `</form>`;
+  const form = li.querySelector("form");
+  form.querySelector("[data-cancel]").addEventListener("click", () => loadDetailTalks(eventId));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const title = String(fd.get("title") || "").trim();
+    if (!title) return alert("タイトルを入力してください。");
+    const file = fd.get("file");
+    const hasFile = !!file && file.size > 0;
+    const removeFile = fd.get("remove-file") === "on";
+    let filePath = t.file_path;
+    let fileName = t.file_name;
+    let oldPathToDelete = null;
+    if (hasFile) {
+      const vErr = validateSlideFile(file);
+      if (vErr) return alert(vErr);
+      // ファイルは発表者本人のフォルダへ置く（管理者は上書き可のポリシー）
+      const path = `${t.user_id}/${t.event_id}/${Date.now()}_${file.name}`;
+      const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(path, file);
+      if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
+      filePath = path;
+      fileName = file.name;
+      if (t.file_path) oldPathToDelete = t.file_path;
+    } else if (removeFile) {
+      filePath = null;
+      fileName = null;
+      if (t.file_path) oldPathToDelete = t.file_path;
+    }
+    const { error } = await db.from("talks")
+      .update({ title, file_path: filePath, file_name: fileName })
+      .eq("id", t.id);
+    if (error) return alert("保存に失敗しました: " + error.message);
+    if (oldPathToDelete) await db.storage.from(STORAGE_BUCKET).remove([oldPathToDelete]);
+    loadDetailTalks(eventId);
+  });
 }
 
 // ---------- 参加者一覧（参照のみ） ----------
