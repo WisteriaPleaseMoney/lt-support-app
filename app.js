@@ -405,8 +405,11 @@ async function loadHistory() {
 // ---------- 認証（Supabase Auth） ----------
 // 管理画面はログイン必須。未ログインではアプリ本体を表示しない。
 // 書き込み権限は RLS 側でも authenticated ロールのみに制限されている。
+let adminSession = null;
 function setAuthUI(session) {
+  adminSession = session;
   const loggedIn = !!session;
+  if (loggedIn) refreshPasskeyRegisterBtn(document.getElementById("passkey-register-btn"), session.user.id);
   document.getElementById("login-view").classList.toggle("hidden", loggedIn);
   document.getElementById("auth-bar").classList.toggle("hidden", !loggedIn);
   document.querySelectorAll(".requires-auth").forEach((el) =>
@@ -518,11 +521,58 @@ document.getElementById("passkey-login-btn").addEventListener("click", async () 
   }
 });
 
+
+// ---------- パスキーの登録済み判定 ----------
+// ブラウザからは端末内のパスキーを直接列挙できない仕様のため、登録成功時に
+// このブラウザの localStorage へパスキーIDを記録し、サーバー側の一覧と照合して判定する。
+function passkeyMarks() {
+  try { return JSON.parse(localStorage.getItem("lt-passkey-id") || "{}"); } catch { return {}; }
+}
+function savePasskeyMark(userId, passkeyId) {
+  const marks = passkeyMarks();
+  marks[userId] = passkeyId;
+  try { localStorage.setItem("lt-passkey-id", JSON.stringify(marks)); } catch {}
+}
+function clearPasskeyMark(userId) {
+  const marks = passkeyMarks();
+  delete marks[userId];
+  try { localStorage.setItem("lt-passkey-id", JSON.stringify(marks)); } catch {}
+}
+async function recordPasskeyMark(userId, data) {
+  let passkeyId = data?.id || null;
+  if (!passkeyId && db?.auth?.passkey?.list) {
+    try {
+      const { data: list } = await db.auth.passkey.list();
+      if (Array.isArray(list) && list.length) {
+        passkeyId = list.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0].id;
+      }
+    } catch {}
+  }
+  if (userId && passkeyId) savePasskeyMark(userId, passkeyId);
+}
+async function refreshPasskeyRegisterBtn(btn, userId) {
+  if (!btn || !userId || !db?.auth?.passkey?.list) return;
+  const mark = passkeyMarks()[userId];
+  if (!mark) return;
+  try {
+    const { data, error } = await db.auth.passkey.list();
+    if (error || !Array.isArray(data)) return;
+    if (data.some((p) => p.id === mark)) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="material-symbols-rounded">passkey</span>パスキー登録済み';
+    } else {
+      clearPasskeyMark(userId); // サーバー側で削除されていたら、再登録できるよう記録を消す
+    }
+  } catch { /* 一覧が取れない場合は現状のまま */ }
+}
+
 document.getElementById("passkey-register-btn").addEventListener("click", async () => {
   if (!db) return;
   try {
-    const { error } = await db.auth.registerPasskey();
+    const { data, error } = await db.auth.registerPasskey();
     if (error) return alert("パスキーの登録に失敗しました。認証ダイアログを最後まで完了して、もう一度お試しください。");
+    await recordPasskeyMark(adminSession?.user?.id, data);
+    refreshPasskeyRegisterBtn(document.getElementById("passkey-register-btn"), adminSession?.user?.id);
     alert("パスキーを登録しました。次回からパスキーでログインできます。");
   } catch {
     alert("パスキーの登録に失敗しました。");
