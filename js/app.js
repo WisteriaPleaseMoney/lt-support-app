@@ -275,7 +275,7 @@ function renderAdminTalkEdit(li, t, eventId) {
       ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
         `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
         `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（タイトルだけ残す）</label>`
-      : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>`) +
+      : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）</p>`) +
     `<button type="submit"><span class="material-symbols-rounded">check</span>保存する</button> ` +
     `<button type="button" class="link-btn" data-cancel>キャンセル</button>` +
     `</form>`;

@@ -77,6 +77,13 @@ CI（GitHub Actions）では Repository secrets に `LT_TEST_EMAIL` / `LT_TEST_P
 - **参加者管理（管理者）**：参加者の表示名・Discord IDの編集と、参加者の削除（発表・参加記録・ファイルも一緒に削除。警告ダイアログあり）
 - **過去の発表**：タイトル・発表者名で検索して見返す。ファイルも開ける。検索欄では参加者名のサジェストが表示される
 
+## アップロードできるファイル
+
+- スライド：pdf／pptx／key／png／jpg／jpeg／gif／webp／md／txt、1ファイル40MBまで
+- アイコン：png／jpg／jpeg／gif／webp、1ファイル5MBまで
+
+画面側のチェックに加えて、Storageバケット側にもサイズ上限と許可形式（MIMEタイプ）を設定しているため、APIを直接使っても上記以外のファイルは保存できません（設定は `supabase/migration-security-20261209.sql`）。
+
 ## 構成
 
 | 部分 | 技術 |
