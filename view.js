@@ -65,7 +65,7 @@ function fileUrl(filePath) {
 
 // ---------- アップロード検証（セキュリティ対策） ----------
 // バケット側の制限（migration-security-20261209.sql）と対応させること。
-const SLIDE_MAX_BYTES = 20 * 1024 * 1024; // スライドは20MBまで
+const SLIDE_MAX_BYTES = 40 * 1024 * 1024; // スライドは40MBまで
 const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
 const ICON_MAX_BYTES = 5 * 1024 * 1024; // アイコンは5MBまで
 const ICON_EXTS = ["png", "jpg", "jpeg", "gif", "webp"];
@@ -75,7 +75,7 @@ function validateSlideFile(file) {
   if (!SLIDE_EXTS.includes(ext)) {
     return `対応していないファイル形式です（.${ext}）。PDF・PowerPoint・Keynote・画像・テキストのみアップロードできます。`;
   }
-  if (file.size > SLIDE_MAX_BYTES) return "ファイルサイズが上限（20MB）を超えています。";
+  if (file.size > SLIDE_MAX_BYTES) return "ファイルサイズが上限（40MB）を超えています。";
   return null;
 }
 

@@ -19,9 +19,9 @@ drop policy if exists "slides public read" on storage.objects;
 drop policy if exists "avatars public read" on storage.objects;
 
 -- ---------- M3: バケットのサイズ・形式制限 ----------
--- スライド: 20MB まで。想定形式のみ許可（HTML / SVG は除外）。
+-- スライド: 40MB まで。想定形式のみ許可（HTML / SVG は除外）。
 update storage.buckets
-set file_size_limit = 20971520,
+set file_size_limit = 41943040,
     allowed_mime_types = array[
       'application/pdf',
       'application/vnd.openxmlformats-officedocument.presentationml.presentation',
