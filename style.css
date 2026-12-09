@@ -193,6 +193,14 @@ footer p { margin: 4px 0; }
 
 .muted { color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
 .hidden { display: none !important; }
+/* プロフィール設定の下部操作：退会は誤操作防止のため右端へ離す */
+.profile-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.profile-panel-actions .danger { margin-left: auto; }
 .my-record {
   display: flex;
   align-items: center;
