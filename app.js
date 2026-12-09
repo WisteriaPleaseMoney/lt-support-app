@@ -459,7 +459,7 @@ document.getElementById("passkey-login-btn").addEventListener("click", async () 
   try {
     const { error } = await db.auth.signInWithPasskey();
     if (error) {
-      errBox.textContent = "パスキーでのログインに失敗しました：" + error.message;
+      errBox.textContent = "パスキーでのログインに失敗しました。認証ダイアログを最後まで完了して、もう一度お試しください。";
     }
     // 成功時は onAuthStateChange 側で画面が切り替わる
   } catch {
@@ -471,7 +471,7 @@ document.getElementById("passkey-register-btn").addEventListener("click", async 
   if (!db) return;
   try {
     const { error } = await db.auth.registerPasskey();
-    if (error) return alert("パスキーの登録に失敗しました：" + error.message);
+    if (error) return alert("パスキーの登録に失敗しました。認証ダイアログを最後まで完了して、もう一度お試しください。");
     alert("パスキーを登録しました。次回からパスキーでログインできます。");
   } catch {
     alert("パスキーの登録に失敗しました。");
