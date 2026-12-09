@@ -81,6 +81,7 @@ CI（GitHub Actions）では Repository secrets に `LT_TEST_EMAIL` / `LT_TEST_P
 
 - スライド：pdf／pptx／key／png／jpg／jpeg／gif／webp／md／txt、1ファイル40MBまで
 - アイコン：png／jpg／jpeg／gif／webp、1ファイル5MBまで
+- HEIC／HEIF：スライド・アイコンのどちらでも選択可能。アップロード時にブラウザ内でJPEGへ自動変換される（変換できるのは、SafariなどHEICを表示できるブラウザのみ。変換前のファイルがサーバーへ送られることはない）
 
 画面側のチェックに加えて、Storageバケット側にもサイズ上限と許可形式（MIMEタイプ）を設定しているため、APIを直接使っても上記以外のファイルは保存できません（設定は `supabase/migration-security-20261209.sql`）。
 

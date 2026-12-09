@@ -204,8 +204,8 @@ function buildEventSection(ev, badgeHtml, cls, isPast = false) {
         `<button type="button" class="link-btn" data-action="toggle-talk-form" data-event="${ev.id}"><span class="material-symbols-rounded">present_to_all</span>発表内容を登録</button></div>` +
         `<form class="talk-create-form hidden" data-talk-form="${ev.id}">` +
         `<label>タイトル（必須） <input type="text" name="title" required></label>` +
-        `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
-        `<p class="muted">ファイルは任意です。公開したくない場合はタイトルだけ登録できます。<br>対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）</p>` +
+        `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif"></label>` +
+        `<p class="muted">ファイルは任意です。公開したくない場合はタイトルだけ登録できます。<br>対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>` +
         `<button type="submit"><span class="material-symbols-rounded">add</span>登録する</button>` +
         `</form>`;
     } else if (session && !myProfile) {
@@ -416,7 +416,7 @@ document.getElementById("vtab-events").addEventListener("click", async (e) => {
         ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
           `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
           `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（タイトルだけ残す）</label>`
-        : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）</p>`) +
+        : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>`) +
       `<button type="submit"><span class="material-symbols-rounded">check</span>保存する</button> ` +
       `<button type="button" class="link-btn" data-action="cancel-edit">キャンセル</button>` +
       `</form>`;
@@ -439,9 +439,10 @@ document.getElementById("vtab-events").addEventListener("submit", async (e) => {
   if (createForm) {
     const eventId = createForm.dataset.talkForm;
     const title = createForm.elements.title.value.trim();
-    const file = createForm.elements.file.files[0] || null;
+    let file = createForm.elements.file.files[0] || null;
     let filePath = null, fileName = null;
     if (file) {
+      try { file = await convertHeicIfNeeded(file); } catch (e) { return alert(e.message); }
       const vErr = validateSlideFile(file);
       if (vErr) return alert(vErr);
       fileName = file.name;
@@ -465,11 +466,12 @@ document.getElementById("vtab-events").addEventListener("submit", async (e) => {
     const t = talksCache.find((x) => x.id === editForm.dataset.editForm);
     if (!t) return;
     const title = editForm.elements.title.value.trim();
-    const file = editForm.elements.file?.files[0] || null;
+    let file = editForm.elements.file?.files[0] || null;
     const removeFile = editForm.elements["remove-file"]?.checked || false;
     const updates = { title };
     let oldPath = null;
     if (file) {
+      try { file = await convertHeicIfNeeded(file); } catch (e) { return alert(e.message); }
       const vErr = validateSlideFile(file);
       if (vErr) return alert(vErr);
       const newPath = `${uid}/${t.event_id}/${Date.now()}_${file.name}`;
@@ -701,8 +703,12 @@ document.getElementById("v-profile-form").addEventListener("submit", async (e) =
   errBox.textContent = "";
   const displayName = document.getElementById("v-profile-name").value.trim();
   const discordId = document.getElementById("v-profile-discord").value.trim() || null;
-  const iconFile = document.getElementById("v-profile-icon").files[0] || null;
+  let iconFile = document.getElementById("v-profile-icon").files[0] || null;
   if (!displayName) { errBox.textContent = "表示名を入力してください。"; return; }
+  if (iconFile) {
+    try { iconFile = await convertHeicIfNeeded(iconFile, 1024); }
+    catch (e) { errBox.textContent = e.message; return; }
+  }
 
   let iconPath = myProfile?.icon_path || null;
   let oldIconPath = null;

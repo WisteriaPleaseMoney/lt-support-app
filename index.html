@@ -88,7 +88,7 @@
       <label>表示名 <input type="text" id="v-profile-name" required></label>
       <label>Discord ID（任意） <input type="text" id="v-profile-discord" placeholder="例：yourname"></label>
       <label>アイコン画像（任意） <input type="file" id="v-profile-icon" accept="image/*"></label>
-      <p class="muted">対応形式：png／jpg／gif／webp（5MBまで）</p>
+      <p class="muted">対応形式：png／jpg／gif／webp（5MBまで）。HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>
       <div id="v-profile-icon-preview"></div>
       <label class="inline-check"><input type="checkbox" id="v-profile-ranking" checked> ランキングに表示する</label>
       <p class="muted">オフにすると、参加ランキング・発表ランキングに自分の名前が表示されなくなります（開催回ページの発表記録はそのまま残ります）。</p>
@@ -229,6 +229,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261209-2"></script>
 <script src="js/theme.js?v=20261209-2"></script>
-<script src="js/view.js?v=20261209-13"></script>
+<script src="js/image-convert.js?v=20261210-1"></script>
+    <script src="js/view.js?v=20261209-14"></script>
 </body>
 </html>

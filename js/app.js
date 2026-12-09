@@ -275,7 +275,7 @@ function renderAdminTalkEdit(li, t, eventId) {
       ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
         `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
         `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（タイトルだけ残す）</label>`
-      : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）</p>`) +
+      : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>`) +
     `<button type="submit"><span class="material-symbols-rounded">check</span>保存する</button> ` +
     `<button type="button" class="link-btn" data-cancel>キャンセル</button>` +
     `</form>`;
@@ -292,15 +292,17 @@ function renderAdminTalkEdit(li, t, eventId) {
     let filePath = t.file_path;
     let fileName = t.file_name;
     let oldPathToDelete = null;
+    let uploadFile = file;
     if (hasFile) {
-      const vErr = validateSlideFile(file);
+      try { uploadFile = await convertHeicIfNeeded(file); } catch (e) { return alert(e.message); }
+      const vErr = validateSlideFile(uploadFile);
       if (vErr) return alert(vErr);
       // ファイルは発表者本人のフォルダへ置く（管理者は上書き可のポリシー）
-      const path = `${t.user_id}/${t.event_id}/${Date.now()}_${file.name}`;
-      const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(path, file);
+      const path = `${t.user_id}/${t.event_id}/${Date.now()}_${uploadFile.name}`;
+      const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(path, uploadFile);
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
       filePath = path;
-      fileName = file.name;
+      fileName = uploadFile.name;
       if (t.file_path) oldPathToDelete = t.file_path;
     } else if (removeFile) {
       filePath = null;
