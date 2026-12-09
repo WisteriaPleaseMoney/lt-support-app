@@ -193,6 +193,14 @@ footer p { margin: 4px 0; }
 
 .muted { color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
 .hidden { display: none !important; }
+.my-record {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.my-record .material-symbols-rounded { font-size: 20px; }
 
 /* ---------- 警告（error-container） ---------- */
 .warning {

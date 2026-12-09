@@ -219,18 +219,31 @@ function renderRanking() {
     .map((p) => ({ ...p, att: attCount[p.id] || 0, talk: talkCount[p.id] || 0 }));
   const nameCell = (m, rank, count) =>
     `<td><span class="rank-badge">${count > 0 && rank <= 2 ? crownHtml(rank, count) : '<span class="crown-spacer"></span>'}<span class="rank-num">${rank + 1}</span></span>${avatarHtml(m, m.display_name)}${esc(m.display_name)}${m.discord_id ? `<span class="discord-id">Discord: ${esc(m.discord_id)}</span>` : ""}</td>`;
-  const empty = "<tr><td colspan='2' class='muted'>メンバーが未登録です</td></tr>";
   const byName = (a, b) => a.display_name.localeCompare(b.display_name);
-  const attRows = [...base].sort((a, b) => b.att - a.att || b.talk - a.talk || byName(a, b));
-  const talkRows = [...base].sort((a, b) => b.talk - a.talk || b.att - a.att || byName(a, b));
+  // 0回の人は各ランキングに表示しない
+  const attRows = base.filter((m) => m.att > 0)
+    .sort((a, b) => b.att - a.att || b.talk - a.talk || byName(a, b));
+  const talkRows = base.filter((m) => m.talk > 0)
+    .sort((a, b) => b.talk - a.talk || b.att - a.att || byName(a, b));
   const attBody = document.querySelector("#view-attend-table tbody");
   if (attBody) attBody.innerHTML = attRows.length === 0
-    ? empty
+    ? "<tr><td colspan='2' class='muted'>まだ参加の記録がありません</td></tr>"
     : attRows.map((m, i) => `<tr>${nameCell(m, i, m.att)}<td>${m.att}</td></tr>`).join("");
   const talkBody = document.querySelector("#view-talk-table tbody");
   if (talkBody) talkBody.innerHTML = talkRows.length === 0
-    ? empty
+    ? "<tr><td colspan='2' class='muted'>まだ発表の記録がありません</td></tr>"
     : talkRows.map((m, i) => `<tr>${nameCell(m, i, m.talk)}<td>${m.talk}</td></tr>`).join("");
+  // 自分の記録（ログイン中のみ表示）
+  const myRec = document.getElementById("view-my-record");
+  if (myRec) {
+    if (session) {
+      const uid = session.user.id;
+      myRec.innerHTML = `<span class="material-symbols-rounded">person</span>あなたの記録：参加 <strong>${attCount[uid] || 0}</strong> 回 ／ 発表 <strong>${talkCount[uid] || 0}</strong> 回`;
+      myRec.classList.remove("hidden");
+    } else {
+      myRec.classList.add("hidden");
+    }
+  }
 }
 
 // ランキング内の参加／発表タブ切り替え
