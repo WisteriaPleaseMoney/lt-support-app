@@ -197,7 +197,7 @@ function buildEventSection(ev, badgeHtml, cls) {
         `<div class="event-actions">${attendBtn}` +
         `<button type="button" class="link-btn" data-action="toggle-talk-form" data-event="${ev.id}"><span class="material-symbols-rounded">present_to_all</span>発表内容を登録</button></div>` +
         `<form class="talk-create-form hidden" data-talk-form="${ev.id}">` +
-        `<label>タイトル <input type="text" name="title" required></label>` +
+        `<label>タイトル（必須） <input type="text" name="title" required></label>` +
         `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
         `<p class="muted">ファイルは任意です。公開したくない場合はタイトルだけ登録できます。</p>` +
         `<button type="submit"><span class="material-symbols-rounded">add</span>登録する</button>` +
@@ -404,7 +404,7 @@ document.getElementById("vtab-events").addEventListener("click", async (e) => {
     const li = btn.closest("li");
     li.innerHTML =
       `<form class="talk-edit-form" data-edit-form="${t.id}">` +
-      `<label>タイトル <input type="text" name="title" value="${esc(t.title)}" required></label>` +
+      `<label>タイトル（必須） <input type="text" name="title" value="${esc(t.title)}" required></label>` +
       (t.file_path
         ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
           `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
