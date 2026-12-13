@@ -59,6 +59,16 @@
   </div>
 </section>
 
+<!-- 管理者権限なし -->
+<section id="not-admin-view" class="hidden">
+  <div class="card login-card">
+    <h2>管理者権限がありません</h2>
+    <p class="muted" id="not-admin-message">このアカウントには管理者権限がないため、管理画面は利用できません。参加者の方は参加者用ページをご覧ください。</p>
+    <p><a class="file-link" href="index.html">参加者用ページへ</a></p>
+    <button type="button" id="not-admin-logout-btn" class="link-btn"><span class="material-symbols-rounded">logout</span>ログアウト</button>
+  </div>
+</section>
+
 <div id="setup-warning" class="warning hidden">
   <strong>Supabase未設定です。</strong>
   <code>config.js</code> に Supabase の URL と anon キーを設定してください。手順は README.md を参照してください。
@@ -175,6 +185,6 @@
 <script src="js/config.js?v=20261209-2"></script>
 <script src="js/theme.js?v=20261209-2"></script>
 <script src="js/image-convert.js?v=20261210-1"></script>
-    <script src="js/app.js?v=20261209-9"></script>
+    <script src="js/app.js?v=20261213-1"></script>
 </body>
 </html>

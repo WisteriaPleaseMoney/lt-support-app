@@ -109,7 +109,7 @@ function showTab(name) {
 
 // ---------- 開催回一覧 ----------
 async function loadEvents() {
-  if (!db) return;
+  if (!db || !adminVerified) return;
   const list = document.getElementById("event-list");
   list.innerHTML = "<li>読み込み中…</li>";
   try {
@@ -322,7 +322,7 @@ function renderAdminTalkEdit(li, t, eventId) {
 // 参加者の登録・退会は参加者本人が参加者用ページで行う。
 // 管理画面では一覧とランキングの参照だけを行う。
 async function loadMembers() {
-  if (!db) return;
+  if (!db || !adminVerified) return;
   const tbody = document.querySelector("#member-table tbody");
   tbody.innerHTML = "<tr><td colspan='5'>読み込み中…</td></tr>";
   try {
@@ -424,7 +424,7 @@ async function deleteParticipant(p) {
 
 // 検索欄のユーザーサジェスト（過去の発表タブ）
 async function fillUserSuggest() {
-  if (!db) return;
+  if (!db || !adminVerified) return;
   const dl = document.getElementById("history-user-suggest");
   if (!dl) return;
   try {
@@ -439,7 +439,7 @@ async function fillUserSuggest() {
 document.getElementById("history-search").addEventListener("input", loadHistory);
 
 async function loadHistory() {
-  if (!db) return;
+  if (!db || !adminVerified) return;
   const q = document.getElementById("history-search").value.trim().toLowerCase();
   const list = document.getElementById("history-list");
   list.innerHTML = "<li>読み込み中…</li>";
@@ -473,21 +473,85 @@ async function loadHistory() {
 }
 
 // ---------- 認証（Supabase Auth） ----------
-// 管理画面はログイン必須。未ログインではアプリ本体を表示しない。
-// 書き込み権限は RLS 側でも authenticated ロールのみに制限されている。
+// 管理画面はログイン必須で、さらに profiles.is_admin = true のアカウントだけが
+// 本体を表示できる。一般参加者のアカウントでログインしても管理画面には入れない
+// （参加者用ページと同一オリジンのため、セッション自体は破棄しない）。
+// 書き込み権限は RLS 側でも管理者のみに制限されている（画面制御は二重の防御）。
 let adminSession = null;
-function setAuthUI(session) {
+let adminVerified = false;
+let verifiedAdminId = null;
+let authCheckSeq = 0;
+
+function showLoginView() {
+  document.getElementById("login-view").classList.remove("hidden");
+  document.getElementById("not-admin-view").classList.add("hidden");
+  document.getElementById("auth-bar").classList.add("hidden");
+  document.getElementById("pw-change-panel").classList.add("hidden");
+  document.querySelectorAll(".requires-auth").forEach((el) => el.classList.add("hidden"));
+}
+
+function showAdminView(session) {
+  document.getElementById("login-view").classList.add("hidden");
+  document.getElementById("not-admin-view").classList.add("hidden");
+  document.getElementById("auth-bar").classList.remove("hidden");
+  document.querySelectorAll(".requires-auth").forEach((el) => el.classList.remove("hidden"));
+  document.getElementById("user-email").textContent = session.user.email;
+  refreshPasskeyRegisterBtn(document.getElementById("passkey-register-btn"), session.user.id);
+}
+
+function showNotAdminView(message) {
+  document.getElementById("login-view").classList.add("hidden");
+  document.getElementById("auth-bar").classList.add("hidden");
+  document.getElementById("pw-change-panel").classList.add("hidden");
+  document.querySelectorAll(".requires-auth").forEach((el) => el.classList.add("hidden"));
+  if (message) document.getElementById("not-admin-message").textContent = message;
+  document.getElementById("not-admin-view").classList.remove("hidden");
+}
+
+async function applyAuthUI(session) {
   adminSession = session;
-  const loggedIn = !!session;
-  if (loggedIn) refreshPasskeyRegisterBtn(document.getElementById("passkey-register-btn"), session.user.id);
-  document.getElementById("login-view").classList.toggle("hidden", loggedIn);
-  document.getElementById("auth-bar").classList.toggle("hidden", !loggedIn);
-  document.querySelectorAll(".requires-auth").forEach((el) =>
-    el.classList.toggle("hidden", !loggedIn));
-  if (loggedIn) {
-    document.getElementById("user-email").textContent = session.user.email;
+  const seq = ++authCheckSeq;
+  if (!session) {
+    adminVerified = false;
+    verifiedAdminId = null;
+    showLoginView();
+    return;
+  }
+  // 同一ユーザーの再通知（トークン更新など）では再確認しない
+  if (adminVerified && verifiedAdminId === session.user.id) {
+    showAdminView(session);
+    return;
+  }
+  // 確認が終わるまで本体は表示しない
+  showNotAdminView("管理者権限を確認しています…");
+  const { data, error } = await db
+    .from("profiles").select("is_admin")
+    .eq("id", session.user.id)
+    .maybeSingle();
+  if (seq !== authCheckSeq) return; // 後続の認証状態変化に追い越された
+  if (error) {
+    adminVerified = false;
+    verifiedAdminId = null;
+    showNotAdminView("管理者権限の確認に失敗しました。通信環境を確認して、ページを再読み込みしてください。");
+    return;
+  }
+  if (data?.is_admin === true) {
+    adminVerified = true;
+    verifiedAdminId = session.user.id;
+    showAdminView(session);
+    loadEvents();
+    fillUserSuggest();
+  } else {
+    adminVerified = false;
+    verifiedAdminId = null;
+    showNotAdminView("このアカウントには管理者権限がないため、管理画面は利用できません。参加者の方は参加者用ページをご覧ください。");
   }
 }
+
+document.getElementById("not-admin-logout-btn").addEventListener("click", async () => {
+  if (!db) return;
+  await db.auth.signOut();
+});
 
 // メール認証は非常時のみ：普段は隠し、トグルで開く
 document.getElementById("magiclink-toggle").addEventListener("click", () => {
@@ -669,13 +733,6 @@ document.getElementById("passkey-register-btn").addEventListener("click", async 
 
 // ---------- 初期表示 ----------
 if (db) {
-  db.auth.getSession().then(({ data }) => {
-    setAuthUI(data.session);
-    if (data.session) { loadEvents(); fillUserSuggest(); }
-  });
-  db.auth.onAuthStateChange((_event, session) => {
-    const wasHidden = document.getElementById("login-view").classList.contains("hidden") === false;
-    setAuthUI(session);
-    if (session && wasHidden) { loadEvents(); fillUserSuggest(); }
-  });
+  db.auth.getSession().then(({ data }) => applyAuthUI(data.session));
+  db.auth.onAuthStateChange((_event, session) => applyAuthUI(session));
 }
