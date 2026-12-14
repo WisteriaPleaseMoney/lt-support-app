@@ -232,7 +232,11 @@ if (!email || !password) {
       const up = await storage(`${adminId}/${eventId}/${PREFIX}slide.txt`, { token });
       check("E admin storage upload", up.status === 200, `status=${up.status}`);
       const del = await storage(`${adminId}/${eventId}/${PREFIX}slide.txt`, { token, method: "DELETE" });
-      check("E admin storage delete", del.status === 200, `status=${del.status}`);
+      const delJson = await del.json().catch(() => null);
+      // 200 でも空配列なら実体は消えていない（SELECTポリシー欠落時に発生）
+      check("E admin storage delete",
+        del.status === 200 && Array.isArray(delJson) && delJson.length === 1,
+        `status=${del.status} body=${JSON.stringify(delJson).slice(0, 120)}`);
 
       // 開催回削除 → 発表・参加記録が cascade で消えること
       const de = await api(`/rest/v1/events?id=eq.${eventId}`, { token, method: "DELETE" });
