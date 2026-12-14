@@ -135,7 +135,8 @@ if (!email || !password) {
       // ---------- G: 参加者フロー ----------
       const signup = await api("/auth/v1/signup", {
         method: "POST",
-        body: { email: `${pLoginId}@${ID_DOMAIN}`, password: "ci-test-password-1" },
+        // パスワード要件（10文字以上＋英大文字・小文字・数字）に合わせる
+        body: { email: `${pLoginId}@${ID_DOMAIN}`, password: "Ci-test-password-1" },
       });
       pToken = signup.json?.access_token;
       pId = signup.json?.user?.id;
