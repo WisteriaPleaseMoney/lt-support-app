@@ -9,7 +9,7 @@ import { test, expect } from "@playwright/test";
 test.describe("参加者用ページ", () => {
   test("ページが開けて見出しとタブが表示される", async ({ page }) => {
     await page.goto("/index.html");
-    await expect(page.getByRole("heading", { name: /LT会サポート/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /うさねこLT/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /開催回と発表/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /ランキング/ })).toBeVisible();
   });
