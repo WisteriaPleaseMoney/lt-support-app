@@ -63,10 +63,19 @@ async function api(path, { token = key, method = "GET", body, headers = {} } = {
 }
 
 async function storage(path, { token, method = "POST", body = "dummy" } = {}) {
+  if (method === "DELETE") {
+    // Storage API の削除は DELETE /object/{bucket} に prefixes を渡す形式
+    // （DELETE /object/{bucket}/{path} は 400 になる）
+    return fetch(`${url}/storage/v1/object/slides`, {
+      method: "DELETE",
+      headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: [path] }),
+    });
+  }
   return fetch(`${url}/storage/v1/object/slides/${path}`, {
     method,
     headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "text/plain" },
-    body: method === "POST" ? body : undefined,
+    body,
   });
 }
 
