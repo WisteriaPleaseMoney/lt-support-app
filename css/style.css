@@ -156,7 +156,8 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  font-family: "Zen Maru Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+  /* 回・ロは Zen Maru Gothic だと記号（◙/□）に見えるため、Noto Sans JP の該当2字サブセットを先頭に置く */
+  font-family: "Noto Sans JP", "Zen Maru Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   line-height: 1.6;
