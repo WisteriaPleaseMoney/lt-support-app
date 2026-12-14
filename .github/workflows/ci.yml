@@ -31,8 +31,13 @@ jobs:
         run: npm ci
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 1; done
       - name: Playwright E2E
         env:
+          E2E_BASE_URL: http://localhost:8080
           TEST_EMAIL: ${{ secrets.LT_TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.LT_TEST_PASSWORD }}
         run: npm run test:e2e
