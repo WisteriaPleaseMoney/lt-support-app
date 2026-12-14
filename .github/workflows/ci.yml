@@ -9,9 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: JS syntax check
-        run: node --check app.js
+        run: node --check js/app.js
       - name: Config syntax check
-        run: node --check config.js
+        run: node --check js/config.js
       - name: Supabase API smoke test
         run: node scripts/smoke-test.mjs
       - name: Integration test
@@ -20,4 +20,4 @@ jobs:
             TEST_PASSWORD: ${{ secrets.LT_TEST_PASSWORD }}
         run: node scripts/integration-test.mjs
       - name: View JS syntax check
-        run: node --check view.js
+        run: node --check js/view.js
