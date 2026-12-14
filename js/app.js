@@ -215,6 +215,19 @@ document.getElementById("delete-event").addEventListener("click", async () => {
 // スライドのアップロード検証（参加者画面と同一ルール。バケット側の制限と対応）
 const SLIDE_MAX_BYTES = 40 * 1024 * 1024;
 const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
+const SLIDE_MIME = {
+  pdf: "application/pdf",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  key: "application/x-iwork-keynote-sffkey",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
+  md: "text/markdown", txt: "text/plain",
+};
+// ブラウザが MIME を空/不定で返しても、拡張子から明示してアップロードする
+// （Storage 側は application/octet-stream を許可しないため）
+function slideUploadOptions(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  return { contentType: SLIDE_MIME[ext] || file.type };
+}
 function validateSlideFile(file) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   if (!SLIDE_EXTS.includes(ext)) {
@@ -299,7 +312,7 @@ function renderAdminTalkEdit(li, t, eventId) {
       if (vErr) return alert(vErr);
       // ファイルは発表者本人のフォルダへ置く（管理者は上書き可のポリシー）
       const path = `${t.user_id}/${t.event_id}/${Date.now()}_${uploadFile.name}`;
-      const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(path, uploadFile);
+      const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(path, uploadFile, slideUploadOptions(uploadFile));
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
       filePath = path;
       fileName = uploadFile.name;
