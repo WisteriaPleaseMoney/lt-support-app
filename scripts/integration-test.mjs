@@ -15,8 +15,8 @@
 //      他人の名前での発表登録は拒否される／参加表明の登録・取消／
 //      Storage は自分のフォルダ配下だけ書ける
 //
-// 接続情報は config.js から読む。環境変数 SUPABASE_URL /
-// SUPABASE_ANON_KEY があればそちらを優先する。
+// 接続情報は環境変数 LT_TEST_SUPABASE_URL / LT_TEST_SUPABASE_ANON_KEY（CI）、
+// ローカルでは SUPABASE_URL / SUPABASE_ANON_KEY か config.js から読む。
 // テストデータは接頭辞 "__ci_test__" を付け、終了時に必ず削除する。
 // 参加者テストで作った Auth ユーザーは API からは削除できないため、
 // プロフィール（＝公開情報と発表・参加記録）を削除して残さない。
@@ -24,8 +24,20 @@
 
 import { readFileSync } from "node:fs";
 
-let url = process.env.SUPABASE_URL;
-let key = process.env.SUPABASE_ANON_KEY;
+// 接続先は テスト用 Supabase（LT_TEST_SUPABASE_URL / LT_TEST_SUPABASE_ANON_KEY）。
+// 結合テストは書き込み・削除を伴うため、CI では本番へ絶対に向けない：
+//   - CI（CI=true）で上記が未設定ならテストをスキップして正常終了する（本番にはフォールバックしない）
+//   - ローカル実行時のみ、従来どおり SUPABASE_URL / SUPABASE_ANON_KEY、なければ config.js を使う
+let url = process.env.LT_TEST_SUPABASE_URL;
+let key = process.env.LT_TEST_SUPABASE_ANON_KEY;
+if (!url || !key) {
+  if (process.env.CI) {
+    console.log("SKIP: LT_TEST_SUPABASE_URL / LT_TEST_SUPABASE_ANON_KEY が未設定のため結合テストをスキップします（本番には接続しません）");
+    process.exit(0);
+  }
+  url = process.env.SUPABASE_URL;
+  key = process.env.SUPABASE_ANON_KEY;
+}
 if (!url || !key) {
   const config = readFileSync(new URL("../js/config.js", import.meta.url), "utf8");
   url = url || config.match(/SUPABASE_URL:\s*"([^"]+)"/)?.[1];

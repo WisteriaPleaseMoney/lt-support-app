@@ -24,6 +24,8 @@ jobs:
         run: node scripts/smoke-test.mjs
       - name: Integration test
         env:
+            LT_TEST_SUPABASE_URL: ${{ secrets.LT_TEST_SUPABASE_URL }}
+            LT_TEST_SUPABASE_ANON_KEY: ${{ secrets.LT_TEST_SUPABASE_ANON_KEY }}
             TEST_EMAIL: ${{ secrets.LT_TEST_EMAIL }}
             TEST_PASSWORD: ${{ secrets.LT_TEST_PASSWORD }}
         run: node scripts/integration-test.mjs

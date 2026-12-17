@@ -67,6 +67,19 @@ function fileUrl(filePath) {
 // バケット側の制限（migration-security-20261209.sql）と対応させること。
 const SLIDE_MAX_BYTES = 40 * 1024 * 1024; // スライドは40MBまで
 const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
+const SLIDE_MIME = {
+  pdf: "application/pdf",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  key: "application/x-iwork-keynote-sffkey",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
+  md: "text/markdown", txt: "text/plain",
+};
+// ブラウザが MIME を空/不定で返しても、拡張子から明示してアップロードする
+// （Storage 側は application/octet-stream を許可しないため）
+function slideUploadOptions(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  return { contentType: SLIDE_MIME[ext] || file.type };
+}
 const ICON_MAX_BYTES = 5 * 1024 * 1024; // アイコンは5MBまで
 const ICON_EXTS = ["png", "jpg", "jpeg", "gif", "webp"];
 
@@ -456,7 +469,7 @@ document.getElementById("vtab-events").addEventListener("submit", async (e) => {
       if (vErr) return alert(vErr);
       fileName = file.name;
       filePath = `${uid}/${eventId}/${Date.now()}_${file.name}`;
-      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(filePath, file);
+      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(filePath, file, slideUploadOptions(file));
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
     }
     const { error } = await db.from("talks").insert({
@@ -484,7 +497,7 @@ document.getElementById("vtab-events").addEventListener("submit", async (e) => {
       const vErr = validateSlideFile(file);
       if (vErr) return alert(vErr);
       const newPath = `${uid}/${t.event_id}/${Date.now()}_${file.name}`;
-      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(newPath, file);
+      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(newPath, file, slideUploadOptions(file));
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
       updates.file_path = newPath;
       updates.file_name = file.name;
