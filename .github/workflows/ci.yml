@@ -37,11 +37,28 @@ jobs:
         run: |
           python3 -m http.server 8080 >/dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 1; done
+      # 管理者E2Eは「テスト用Supabase」が4つとも揃っているときだけ実行する。
+      # js/config.js は本番を指すため、本番の認証情報は絶対に渡さない。
+      # 揃っていなければ TEST_EMAIL/PASSWORD を渡さず、管理者テストは自動スキップされる。
+      - name: Point config.js at test Supabase (if configured)
+        env:
+          T_URL: ${{ secrets.LT_TEST_SUPABASE_URL }}
+          T_KEY: ${{ secrets.LT_TEST_SUPABASE_ANON_KEY }}
+          T_EMAIL: ${{ secrets.LT_TEST_EMAIL }}
+          T_PASSWORD: ${{ secrets.LT_TEST_PASSWORD }}
+        run: |
+          if [ -n "$T_URL" ] && [ -n "$T_KEY" ] && [ -n "$T_EMAIL" ] && [ -n "$T_PASSWORD" ]; then
+            node -e 'const c={SUPABASE_URL:process.env.T_URL,SUPABASE_ANON_KEY:process.env.T_KEY}; require("fs").writeFileSync("js/config.js","window.LT_CONFIG = "+JSON.stringify(c,null,2)+";\n")'
+            echo "E2E_ADMIN=1" >> "$GITHUB_ENV"
+            echo "テスト用Supabaseに差し替えました（管理者E2Eを実行）"
+          else
+            echo "テスト用Supabaseの設定が不足のため、管理者E2Eはスキップします"
+          fi
       - name: Playwright E2E
         env:
           E2E_BASE_URL: http://localhost:8080
-          TEST_EMAIL: ${{ secrets.LT_TEST_EMAIL }}
-          TEST_PASSWORD: ${{ secrets.LT_TEST_PASSWORD }}
+          TEST_EMAIL: ${{ env.E2E_ADMIN == '1' && secrets.LT_TEST_EMAIL || '' }}
+          TEST_PASSWORD: ${{ env.E2E_ADMIN == '1' && secrets.LT_TEST_PASSWORD || '' }}
         run: npm run test:e2e
       - name: Upload Playwright report
         if: failure()
