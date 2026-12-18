@@ -48,7 +48,9 @@ jobs:
           T_PASSWORD: ${{ secrets.LT_TEST_PASSWORD }}
         run: |
           if [ -n "$T_URL" ] && [ -n "$T_KEY" ] && [ -n "$T_EMAIL" ] && [ -n "$T_PASSWORD" ]; then
-            node -e 'const c={SUPABASE_URL:process.env.T_URL,SUPABASE_ANON_KEY:process.env.T_KEY}; require("fs").writeFileSync("js/config.js","window.LT_CONFIG = "+JSON.stringify(c,null,2)+";\n")'
+            # テストが正規表現で読むため、設定名は引用符なしで書き出す（値はJSON文字列として安全にエスケープ）
+            node -e 'const j=JSON.stringify,e=process.env; require("fs").writeFileSync("js/config.js","window.LT_CONFIG = {\n  SUPABASE_URL: "+j(e.T_URL)+",\n  SUPABASE_ANON_KEY: "+j(e.T_KEY)+"\n};\n")'
+            grep -c 'SUPABASE_URL: "' js/config.js >/dev/null || { echo "config.js の書き出しに失敗"; exit 1; }
             echo "E2E_ADMIN=1" >> "$GITHUB_ENV"
             echo "テスト用Supabaseに差し替えました（管理者E2Eを実行）"
           else
