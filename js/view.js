@@ -67,22 +67,18 @@ function fileUrl(filePath) {
 // バケット側の制限（migration-security-20261209.sql）と対応させること。
 const SLIDE_MAX_BYTES = 40 * 1024 * 1024; // スライドは40MBまで
 const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
-const SLIDE_MIME = {
-  pdf: "application/pdf",
-  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  key: "application/x-iwork-keynote-sffkey",
-  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
-  md: "text/markdown", txt: "text/plain",
-};
-// ブラウザが MIME を空/不定で返しても、拡張子から明示してアップロードする
-// （Storage 側は application/octet-stream を許可しないため）
-function slideUploadOptions(file) {
-  const ext = (file.name.split(".").pop() || "").toLowerCase();
-  return { contentType: SLIDE_MIME[ext] || file.type };
-}
 const ICON_MAX_BYTES = 5 * 1024 * 1024; // アイコンは5MBまで
 const ICON_EXTS = ["png", "jpg", "jpeg", "gif", "webp"];
 
+// Supabase Storage のキーは日本語等の非ASCII文字を受け付けないため、
+// 保存パス用にASCII化する（表示名 file_name は元の名前のまま保持）。
+function safeStorageName(name) {
+  const dot = name.lastIndexOf(".");
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+  const safeBase = base.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "file";
+  return ext ? `${safeBase}.${ext}` : safeBase;
+}
 function validateSlideFile(file) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   if (!SLIDE_EXTS.includes(ext)) {
@@ -468,8 +464,8 @@ document.getElementById("vtab-events").addEventListener("submit", async (e) => {
       const vErr = validateSlideFile(file);
       if (vErr) return alert(vErr);
       fileName = file.name;
-      filePath = `${uid}/${eventId}/${Date.now()}_${file.name}`;
-      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(filePath, file, slideUploadOptions(file));
+      filePath = `${uid}/${eventId}/${Date.now()}_${safeStorageName(file.name)}`;
+      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(filePath, file);
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
     }
     const { error } = await db.from("talks").insert({
@@ -496,8 +492,8 @@ document.getElementById("vtab-events").addEventListener("submit", async (e) => {
       try { file = await convertHeicIfNeeded(file); } catch (e) { return alert(e.message); }
       const vErr = validateSlideFile(file);
       if (vErr) return alert(vErr);
-      const newPath = `${uid}/${t.event_id}/${Date.now()}_${file.name}`;
-      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(newPath, file, slideUploadOptions(file));
+      const newPath = `${uid}/${t.event_id}/${Date.now()}_${safeStorageName(file.name)}`;
+      const { error: upErr } = await db.storage.from(SLIDES_BUCKET).upload(newPath, file);
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
       updates.file_path = newPath;
       updates.file_name = file.name;

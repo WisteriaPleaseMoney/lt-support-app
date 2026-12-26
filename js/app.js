@@ -215,18 +215,14 @@ document.getElementById("delete-event").addEventListener("click", async () => {
 // スライドのアップロード検証（参加者画面と同一ルール。バケット側の制限と対応）
 const SLIDE_MAX_BYTES = 40 * 1024 * 1024;
 const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
-const SLIDE_MIME = {
-  pdf: "application/pdf",
-  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  key: "application/x-iwork-keynote-sffkey",
-  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
-  md: "text/markdown", txt: "text/plain",
-};
-// ブラウザが MIME を空/不定で返しても、拡張子から明示してアップロードする
-// （Storage 側は application/octet-stream を許可しないため）
-function slideUploadOptions(file) {
-  const ext = (file.name.split(".").pop() || "").toLowerCase();
-  return { contentType: SLIDE_MIME[ext] || file.type };
+// Supabase Storage のキーは日本語等の非ASCII文字を受け付けないため、
+// 保存パス用にASCII化する（表示名 file_name は元の名前のまま保持）。
+function safeStorageName(name) {
+  const dot = name.lastIndexOf(".");
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+  const safeBase = base.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "file";
+  return ext ? `${safeBase}.${ext}` : safeBase;
 }
 function validateSlideFile(file) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
@@ -311,8 +307,8 @@ function renderAdminTalkEdit(li, t, eventId) {
       const vErr = validateSlideFile(uploadFile);
       if (vErr) return alert(vErr);
       // ファイルは発表者本人のフォルダへ置く（管理者は上書き可のポリシー）
-      const path = `${t.user_id}/${t.event_id}/${Date.now()}_${uploadFile.name}`;
-      const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(path, uploadFile, slideUploadOptions(uploadFile));
+      const path = `${t.user_id}/${t.event_id}/${Date.now()}_${safeStorageName(uploadFile.name)}`;
+      const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(path, uploadFile);
       if (upErr) return alert("ファイルのアップロードに失敗しました: " + upErr.message);
       filePath = path;
       fileName = uploadFile.name;
