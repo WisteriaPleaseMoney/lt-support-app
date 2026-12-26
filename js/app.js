@@ -214,7 +214,7 @@ document.getElementById("delete-event").addEventListener("click", async () => {
 
 // スライドのアップロード検証（参加者画面と同一ルール。バケット側の制限と対応）
 const SLIDE_MAX_BYTES = 40 * 1024 * 1024;
-const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
+const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt", "mp4", "mov", "m4v", "webm", "mkv", "avi", "wmv", "mpg", "mpeg", "3gp"];
 // Supabase Storage のキーは日本語等の非ASCII文字を受け付けないため、
 // 保存パス用にASCII化する（表示名 file_name は元の名前のまま保持）。
 function safeStorageName(name) {
@@ -227,7 +227,7 @@ function safeStorageName(name) {
 function validateSlideFile(file) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   if (!SLIDE_EXTS.includes(ext)) {
-    return `対応していないファイル形式です（.${ext}）。PDF・PowerPoint・Keynote・画像・テキストのみアップロードできます。`;
+    return `対応していないファイル形式です（.${ext}）。PDF・PowerPoint・Keynote・画像・動画・テキストのみアップロードできます。`;
   }
   if (file.size > SLIDE_MAX_BYTES) return "ファイルサイズが上限（40MB）を超えています。";
   return null;
@@ -282,9 +282,9 @@ function renderAdminTalkEdit(li, t, eventId) {
     `<label>タイトル（必須） <input type="text" name="title" value="${esc(t.title)}" required></label>` +
     (t.file_path
       ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
-        `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
+        `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.mp4,.mov,.m4v,.webm,.mkv,.avi,.wmv,.mpg,.mpeg,.3gp,video/*"></label>` +
         `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（タイトルだけ残す）</label>`
-      : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>`) +
+      : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif,.mp4,.mov,.m4v,.webm,.mkv,.avi,.wmv,.mpg,.mpeg,.3gp,video/*"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt／mp4／mov／webm等の動画（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>`) +
     `<button type="submit"><span class="material-symbols-rounded">check</span>保存する</button> ` +
     `<button type="button" class="link-btn" data-cancel>キャンセル</button>` +
     `</form>`;

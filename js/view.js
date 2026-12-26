@@ -66,7 +66,7 @@ function fileUrl(filePath) {
 // ---------- アップロード検証（セキュリティ対策） ----------
 // バケット側の制限（migration-security-20261209.sql）と対応させること。
 const SLIDE_MAX_BYTES = 40 * 1024 * 1024; // スライドは40MBまで
-const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt"];
+const SLIDE_EXTS = ["pdf", "pptx", "key", "png", "jpg", "jpeg", "gif", "webp", "md", "txt", "mp4", "mov", "m4v", "webm", "mkv", "avi", "wmv", "mpg", "mpeg", "3gp"];
 const ICON_MAX_BYTES = 5 * 1024 * 1024; // アイコンは5MBまで
 const ICON_EXTS = ["png", "jpg", "jpeg", "gif", "webp"];
 
@@ -82,7 +82,7 @@ function safeStorageName(name) {
 function validateSlideFile(file) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   if (!SLIDE_EXTS.includes(ext)) {
-    return `対応していないファイル形式です（.${ext}）。PDF・PowerPoint・Keynote・画像・テキストのみアップロードできます。`;
+    return `対応していないファイル形式です（.${ext}）。PDF・PowerPoint・Keynote・画像・動画・テキストのみアップロードできます。`;
   }
   if (file.size > SLIDE_MAX_BYTES) return "ファイルサイズが上限（40MB）を超えています。";
   return null;
@@ -222,8 +222,8 @@ function buildEventSection(ev, badgeHtml, cls, isPast = false) {
         `<button type="button" class="link-btn" data-action="toggle-talk-form" data-event="${ev.id}"><span class="material-symbols-rounded">present_to_all</span>発表内容を登録</button></div>` +
         `<form class="talk-create-form hidden" data-talk-form="${ev.id}">` +
         `<label>タイトル（必須） <input type="text" name="title" required></label>` +
-        `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif"></label>` +
-        `<p class="muted">ファイルは任意です。公開したくない場合はタイトルだけ登録できます。<br>対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>` +
+        `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif,.mp4,.mov,.m4v,.webm,.mkv,.avi,.wmv,.mpg,.mpeg,.3gp,video/*"></label>` +
+        `<p class="muted">ファイルは任意です。公開したくない場合はタイトルだけ登録できます。<br>対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt／mp4／mov／webm等の動画（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>` +
         `<button type="submit"><span class="material-symbols-rounded">add</span>登録する</button>` +
         `</form>`;
     } else if (session && !myProfile) {
@@ -432,9 +432,9 @@ document.getElementById("vtab-events").addEventListener("click", async (e) => {
       `<label>タイトル（必須） <input type="text" name="title" value="${esc(t.title)}" required></label>` +
       (t.file_path
         ? `<p class="muted">現在のファイル：${esc(t.file_name || "スライド")}</p>` +
-          `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt"></label>` +
+          `<label>差し替える場合だけ選択 <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.mp4,.mov,.m4v,.webm,.mkv,.avi,.wmv,.mpg,.mpeg,.3gp,video/*"></label>` +
           `<label class="inline-check"><input type="checkbox" name="remove-file"> ファイルを削除する（タイトルだけ残す）</label>`
-        : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>`) +
+        : `<label>スライドファイル（任意） <input type="file" name="file" accept=".pdf,.pptx,.key,.png,.jpg,.jpeg,.gif,.webp,.md,.txt,.heic,.heif,.mp4,.mov,.m4v,.webm,.mkv,.avi,.wmv,.mpg,.mpeg,.3gp,video/*"></label><p class="muted">対応形式：pdf／pptx／key／png／jpg／gif／webp／md／txt／mp4／mov／webm等の動画（40MBまで）<br>HEIC／HEIFの写真は、アップロード時にJPEGへ自動変換されます。</p>`) +
       `<button type="submit"><span class="material-symbols-rounded">check</span>保存する</button> ` +
       `<button type="button" class="link-btn" data-action="cancel-edit">キャンセル</button>` +
       `</form>`;
